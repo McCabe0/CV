@@ -45,7 +45,7 @@ dependencies {
     // Kafka's client brings these older than their fixes. Each goes once kafka-clients brings it, or
     // later. See decisions/cve.md.
     constraints {
-        api("org.xerial.snappy:snappy-java:1.1.10.9") {
+        api("org.xerial.snappy:snappy-java:1.1.10.12") {
             because("GHSA-q233-g92q-qxp6 and GHSA-gwq9-9ffj-mvrv, high, fixed in 1.1.10.9")
         }
         api("at.yawk.lz4:lz4-java:1.14.1") {
