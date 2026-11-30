@@ -136,6 +136,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/jobs/search': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Search every live job
+     * @description What you type, as a web search engine reads it: every word, unless you say or; a phrase in quotes; a word to leave out after a minus. Best match first, 10 a page. No profile needed; with one, each job says which of your skills it asks for.
+     */
+    get: operations['search']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/jobs/matches': {
     parameters: {
       query?: never
@@ -145,7 +165,7 @@ export interface paths {
     }
     /**
      * Jobs that fit your skills
-     * @description Best first, at most 50. 404 until you have saved a profile.
+     * @description Best first, 10 a page. 404 until you have saved a profile.
      */
     get: operations['matches']
     put?: never
@@ -455,6 +475,17 @@ export interface components {
       /** Format: date-time */
       firstSeenAt: string
     }
+    JobPageResponse: {
+      jobs: components['schemas']['JobMatchResponse'][]
+      /** Format: int32 */
+      page: number
+      /** Format: int32 */
+      pageSize: number
+      /** Format: int32 */
+      total: number
+      /** Format: int32 */
+      totalPages: number
+    }
     SseEmitter: {
       /** Format: int64 */
       timeout?: number
@@ -670,13 +701,17 @@ export interface operations {
       }
     }
   }
-  matches: {
+  search: {
     parameters: {
-      query?: {
+      query: {
+        /** @description What to search for, eg backend engineer. */
+        q: string
         /** @description Only jobs whose board says they are remote. */
         remoteOnly?: boolean
         /** @description Only jobs whose location names this, eg London or UK. */
         location?: string
+        /** @description Which page, from 1. */
+        page?: number
       }
       header?: never
       path?: never
@@ -690,7 +725,34 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['JobMatchResponse'][]
+          'application/json': components['schemas']['JobPageResponse']
+        }
+      }
+    }
+  }
+  matches: {
+    parameters: {
+      query?: {
+        /** @description Only jobs whose board says they are remote. */
+        remoteOnly?: boolean
+        /** @description Only jobs whose location names this, eg London or UK. */
+        location?: string
+        /** @description Which page, from 1. */
+        page?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['JobPageResponse']
         }
       }
     }

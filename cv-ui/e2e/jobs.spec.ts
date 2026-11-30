@@ -56,6 +56,33 @@ test('a candidate sees the jobs that ask for their skills, best first, and narro
   await expect(jobs(page)).toHaveText([backend])
 })
 
+test('a candidate searches every job, even one outside their skills', async ({ page }) => {
+  await withProfile(page)
+  await openJobs(page)
+
+  await page.getByRole('link', { name: 'Search all jobs' }).click()
+  await expect(page).toHaveURL(/view=search/)
+  await page.getByRole('textbox', { name: 'Search jobs' }).fill('ios')
+  await page.getByRole('button', { name: 'Search' }).click()
+
+  // The iOS job asks for neither of their skills, so it is found, but says no skills it asks for.
+  await expect(page).toHaveURL(/q=ios/)
+  await expect(jobs(page)).toHaveText(['iOS Engineer'])
+  await expect(card(page, 'iOS Engineer')).not.toContainText('Asks for')
+  await expectAccessible(page)
+  await expectNoHorizontalScroll(page)
+
+  // Every word typed must be found, and the filter still narrows the search.
+  await page.getByRole('textbox', { name: 'Search jobs' }).fill('engineer')
+  await page.getByRole('checkbox', { name: 'Remote only' }).check()
+  await page.getByRole('button', { name: 'Search' }).click()
+  await expect(jobs(page)).toHaveText([platform])
+  await expect(card(page, platform)).toContainText('Asks for')
+
+  await page.getByRole('link', { name: 'Recommended for you' }).click()
+  await expect(jobs(page)).toHaveText([platform])
+})
+
 test('a candidate asks why a job fits, and has a CV written for it', async ({ page }) => {
   await withProfile(page)
   await openJobs(page)

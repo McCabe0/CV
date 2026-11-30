@@ -26,6 +26,7 @@ import com.skill2career.application.job.JobStore
 import com.skill2career.application.job.ListCompanies
 import com.skill2career.application.job.MatchJobs
 import com.skill2career.application.job.RequestFitSummary
+import com.skill2career.application.job.SearchJobs
 import com.skill2career.application.job.StopTracking
 import com.skill2career.application.job.TrackCompany
 import com.skill2career.application.job.TrackedCompanyStore
@@ -110,6 +111,12 @@ class ApiWiring {
         profiles: ProfileStore,
         index: JobIndex,
     ): MatchJobs = MatchJobs(profiles, index)
+
+    @Bean
+    fun searchJobs(
+        profiles: ProfileStore,
+        index: JobIndex,
+    ): SearchJobs = SearchJobs(profiles, index)
 
     @Bean
     fun requestFitSummary(

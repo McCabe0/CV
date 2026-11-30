@@ -54,25 +54,47 @@ class JobMatchIntegrationTest : KeycloakIntegrationBase() {
             .expectStatus()
             .isOk
             .expectBody()
-            .jsonPath("$.length()")
+            .jsonPath("$.total")
             .isEqualTo(2)
-            .jsonPath("$[0].title")
+            .jsonPath("$.jobs.length()")
+            .isEqualTo(2)
+            .jsonPath("$.jobs[0].title")
             .isEqualTo("Engineer both")
-            .jsonPath("$[0].company")
+            .jsonPath("$.jobs[0].company")
             .isEqualTo("Monzo")
-            .jsonPath("$[0].matchedSkills.length()")
+            .jsonPath("$.jobs[0].matchedSkills.length()")
             .isEqualTo(2)
-            .jsonPath("$[1].title")
+            .jsonPath("$.jobs[1].title")
             .isEqualTo("Engineer one")
 
         get("/jobs/matches?remoteOnly=true&location=uk", username = CANDIDATE)
             .expectStatus()
             .isOk
             .expectBody()
-            .jsonPath("$.length()")
+            .jsonPath("$.jobs.length()")
             .isEqualTo(1)
-            .jsonPath("$[0].workplace")
+            .jsonPath("$.jobs[0].workplace")
             .isEqualTo("REMOTE")
+    }
+
+    @Test
+    fun `a candidate searches every live job, even with no profile, ten a page`() {
+        holds(*(1..12).map { posting("search-$it", "Quokka wrangling.") }.toTypedArray())
+
+        get("/jobs/search?q=quokka&page=2", username = CANDIDATE_OTHER)
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .jsonPath("$.page")
+            .isEqualTo(2)
+            .jsonPath("$.total")
+            .isEqualTo(12)
+            .jsonPath("$.totalPages")
+            .isEqualTo(2)
+            .jsonPath("$.jobs.length()")
+            .isEqualTo(2)
+            .jsonPath("$.jobs[0].matchedSkills.length()")
+            .isEqualTo(0)
     }
 
     @Test

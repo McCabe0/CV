@@ -258,11 +258,78 @@
         }
       }
     },
+    "/jobs/search": {
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Search every live job",
+        "description": "What you type, as a web search engine reads it: every word, unless you say or; a phrase in quotes; a word to leave out after a minus. Best match first, 10 a page. No profile needed; with one, each job says which of your skills it asks for.",
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "What to search for, eg backend engineer.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "remoteOnly",
+            "in": "query",
+            "description": "Only jobs whose board says they are remote.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "description": "Only jobs whose location names this, eg London or UK.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Which page, from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobs/matches": {
       "get": {
         "tags": ["jobs"],
         "summary": "Jobs that fit your skills",
-        "description": "Best first, at most 50. 404 until you have saved a profile.",
+        "description": "Best first, 10 a page. 404 until you have saved a profile.",
         "operationId": "matches",
         "parameters": [
           {
@@ -285,6 +352,19 @@
               "maxLength": 100,
               "minLength": 0
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Which page, from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1
+            }
           }
         ],
         "responses": {
@@ -293,10 +373,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/JobMatchResponse"
-                  }
+                  "$ref": "#/components/schemas/JobPageResponse"
                 }
               }
             }
@@ -1142,6 +1219,34 @@
           }
         },
         "required": ["applyUrl", "company", "firstSeenAt", "id", "matchedSkills", "title"]
+      },
+      "JobPageResponse": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobMatchResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["jobs", "page", "pageSize", "total", "totalPages"]
       },
       "SseEmitter": {
         "type": "object",
