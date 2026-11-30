@@ -3,15 +3,20 @@ package com.skill2career.adapter.web.job
 import com.skill2career.adapter.web.ApiExceptionHandler
 import com.skill2career.adapter.web.security.SecurityConfiguration
 import com.skill2career.application.job.MatchJobs
+import com.skill2career.application.job.SearchJobs
 import com.skill2career.application.profile.ProfileNotFound
 import com.skill2career.domain.job.JobFilter
 import com.skill2career.domain.job.JobFixtures.FIRST_SEEN
 import com.skill2career.domain.job.JobFixtures.job
 import com.skill2career.domain.job.JobFixtures.posting
 import com.skill2career.domain.job.JobMatch
+import com.skill2career.domain.job.JobPage
 import com.skill2career.domain.job.Workplace
 import com.skill2career.domain.profile.OwnerId
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
@@ -43,6 +48,9 @@ class JobMatchResourceTest {
     lateinit var matchJobs: MatchJobs
 
     @MockitoBean
+    lateinit var searchJobs: SearchJobs
+
+    @MockitoBean
     lateinit var jwtDecoder: JwtDecoder
 
     private fun candidate() = jwt().jwt { it.subject(SUB) }.authorities(SimpleGrantedAuthority("ROLE_CANDIDATE"))
@@ -64,42 +72,58 @@ class JobMatchResourceTest {
             matchedSkills = listOf("Kotlin", "Kafka"),
         )
 
+    private fun page(
+        vararg matches: JobMatch,
+        page: Int = 1,
+        total: Int = matches.size,
+    ) = JobPage(matches.toList(), page, total)
+
     @Test
-    fun `returns the signed in candidate's matches, each linking to the company's own page`() {
-        whenever(matchJobs.match(OWNER, JobFilter())).thenReturn(listOf(match))
+    fun `returns a page of the signed in candidate's matches, each linking to the company's own page`() {
+        whenever(matchJobs.match(OWNER, JobFilter(), 1)).thenReturn(page(match, total = 23))
 
         mockMvc
             .perform(get("/jobs/matches").with(candidate()))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$[0].id").value(42))
-            .andExpect(jsonPath("$[0].title").value("Backend Engineer"))
-            .andExpect(jsonPath("$[0].company").value("Monzo"))
-            .andExpect(jsonPath("$[0].location").value("London or Remote (UK)"))
-            .andExpect(jsonPath("$[0].workplace").value("REMOTE"))
-            .andExpect(jsonPath("$[0].applyUrl").value("https://monzo.com/careers/4001"))
-            .andExpect(jsonPath("$[0].matchedSkills[1]").value("Kafka"))
-            .andExpect(jsonPath("$[0].firstSeenAt").value(FIRST_SEEN.toString()))
-            .andExpect(jsonPath("$[0].description").doesNotExist())
+            .andExpect(jsonPath("$.page").value(1))
+            .andExpect(jsonPath("$.pageSize").value(10))
+            .andExpect(jsonPath("$.total").value(23))
+            .andExpect(jsonPath("$.totalPages").value(3))
+            .andExpect(jsonPath("$.jobs[0].id").value(42))
+            .andExpect(jsonPath("$.jobs[0].title").value("Backend Engineer"))
+            .andExpect(jsonPath("$.jobs[0].company").value("Monzo"))
+            .andExpect(jsonPath("$.jobs[0].location").value("London or Remote (UK)"))
+            .andExpect(jsonPath("$.jobs[0].workplace").value("REMOTE"))
+            .andExpect(jsonPath("$.jobs[0].applyUrl").value("https://monzo.com/careers/4001"))
+            .andExpect(jsonPath("$.jobs[0].matchedSkills[1]").value("Kafka"))
+            .andExpect(jsonPath("$.jobs[0].firstSeenAt").value(FIRST_SEEN.toString()))
+            .andExpect(jsonPath("$.jobs[0].description").doesNotExist())
     }
 
     @Test
-    fun `narrows to remote jobs in a place`() {
-        whenever(matchJobs.match(any(), any())).thenReturn(emptyList())
+    fun `narrows to remote jobs in a place, on the page asked for`() {
+        whenever(matchJobs.match(any(), any(), any())).thenReturn(page(page = 2))
 
         mockMvc
-            .perform(get("/jobs/matches").param("remoteOnly", "true").param("location", "UK").with(candidate()))
-            .andExpect(status().isOk)
+            .perform(
+                get("/jobs/matches")
+                    .param("remoteOnly", "true")
+                    .param("location", "UK")
+                    .param("page", "2")
+                    .with(candidate()),
+            ).andExpect(status().isOk)
 
-        verify(matchJobs).match(OWNER, JobFilter(remoteOnly = true, location = "UK"))
+        verify(matchJobs).match(OWNER, JobFilter(remoteOnly = true, location = "UK"), 2)
     }
 
     @Test
     fun `gives a job whose board does not say where it is done no workplace`() {
-        whenever(matchJobs.match(any(), any())).thenReturn(listOf(match.copy(job = job(id = 7, posting = posting(workplace = null)))))
+        whenever(matchJobs.match(any(), any(), any()))
+            .thenReturn(page(match.copy(job = job(id = 7, posting = posting(workplace = null)))))
 
         mockMvc
             .perform(get("/jobs/matches").with(candidate()))
-            .andExpect(jsonPath("$[0].workplace").doesNotExist())
+            .andExpect(jsonPath("$.jobs[0].workplace").doesNotExist())
     }
 
     @Test
@@ -111,9 +135,22 @@ class JobMatchResourceTest {
         verifyNoInteractions(matchJobs)
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["0", "-1", "1001", "two"])
+    fun `refuses a page that is not one from 1 to 1000`(page: String) {
+        mockMvc
+            .perform(get("/jobs/matches").param("page", page).with(candidate()))
+            .andExpect(status().isBadRequest)
+        mockMvc
+            .perform(get("/jobs/search").param("q", "kotlin").param("page", page).with(candidate()))
+            .andExpect(status().isBadRequest)
+
+        verifyNoInteractions(matchJobs, searchJobs)
+    }
+
     @Test
     fun `says not found when the candidate has no profile to match`() {
-        whenever(matchJobs.match(any(), any())).thenThrow(ProfileNotFound(OWNER))
+        whenever(matchJobs.match(any(), any(), any())).thenThrow(ProfileNotFound(OWNER))
 
         mockMvc
             .perform(get("/jobs/matches").with(candidate()))
@@ -122,14 +159,67 @@ class JobMatchResourceTest {
     }
 
     @Test
+    fun `searches every live job for what the candidate typed, a page at a time`() {
+        whenever(searchJobs.search(any(), any(), any(), any())).thenReturn(page(match, page = 2, total = 11))
+
+        mockMvc
+            .perform(
+                get("/jobs/search")
+                    .param("q", "backend engineer")
+                    .param("remoteOnly", "true")
+                    .param("location", "UK")
+                    .param("page", "2")
+                    .with(candidate()),
+            ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.page").value(2))
+            .andExpect(jsonPath("$.totalPages").value(2))
+            .andExpect(jsonPath("$.jobs[0].title").value("Backend Engineer"))
+
+        verify(searchJobs).search(OWNER, "backend engineer", JobFilter(remoteOnly = true, location = "UK"), 2)
+    }
+
+    @Test
+    fun `starts a search at the first page`() {
+        whenever(searchJobs.search(any(), any(), any(), any())).thenReturn(page())
+
+        mockMvc.perform(get("/jobs/search").param("q", "kotlin").with(candidate())).andExpect(status().isOk)
+
+        verify(searchJobs).search(eq(OWNER), eq("kotlin"), eq(JobFilter()), eq(1))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["", " "])
+    fun `refuses a search for nothing`(q: String) {
+        mockMvc
+            .perform(get("/jobs/search").param("q", q).with(candidate()))
+            .andExpect(status().isBadRequest)
+
+        verifyNoInteractions(searchJobs)
+    }
+
+    @Test
+    fun `refuses a search with no words, or too many`() {
+        mockMvc.perform(get("/jobs/search").with(candidate())).andExpect(status().isBadRequest)
+        mockMvc
+            .perform(get("/jobs/search").param("q", "x".repeat(201)).with(candidate()))
+            .andExpect(status().isBadRequest)
+
+        verifyNoInteractions(searchJobs)
+    }
+
+    @Test
     fun `refuses a user who is not a candidate`() {
         mockMvc
             .perform(get("/jobs/matches").with(jwt().jwt { it.subject(SUB) }))
+            .andExpect(status().isForbidden)
+        mockMvc
+            .perform(get("/jobs/search").param("q", "kotlin").with(jwt().jwt { it.subject(SUB) }))
             .andExpect(status().isForbidden)
     }
 
     @Test
     fun `refuses a request with no token`() {
         mockMvc.perform(get("/jobs/matches")).andExpect(status().isUnauthorized)
+        mockMvc.perform(get("/jobs/search").param("q", "kotlin")).andExpect(status().isUnauthorized)
     }
 }

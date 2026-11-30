@@ -3,6 +3,7 @@ package com.skill2career.adapter.agents
 import com.skill2career.domain.cv.Cv
 import com.skill2career.domain.cv.CvRole
 import com.skill2career.domain.profile.Contact
+import com.skill2career.domain.profile.Education
 import com.skill2career.domain.profile.Fact
 import com.skill2career.domain.profile.OwnerId
 import com.skill2career.domain.profile.Profile
@@ -29,9 +30,29 @@ class PromptsTest {
             contact = Contact(email = "casey@example.com"),
             workHistory =
                 listOf(
-                    WorkExperience("Acme", "Engineer", startDate = "2021-03", endDate = null, bullets = listOf("Cut time by 40%")),
+                    WorkExperience(
+                        "Acme",
+                        "Engineer",
+                        startDate = "2021-03",
+                        endDate = null,
+                        bullets = listOf("Cut time by 40%"),
+                        location = "Dublin",
+                    ),
                     WorkExperience("Initech", "Intern", startDate = "2019-06", endDate = "2019-09"),
                     WorkExperience("Globex", "Volunteer"),
+                ),
+            educationHistory =
+                listOf(
+                    Education(
+                        "BSc Computer Science",
+                        "University of Leeds",
+                        startDate = "2013-09",
+                        endDate = "2017-06",
+                        grade = "First",
+                        details = "Thesis on distributed caches",
+                    ),
+                    Education("MSc Data Science", "University of Edinburgh", startDate = "2024-09"),
+                    Education("A levels", "Leeds Grammar", endDate = "2013"),
                 ),
         )
 
@@ -47,10 +68,13 @@ class PromptsTest {
             "Location: Dublin",
             "Right to work: EU citizen",
             "Skills: Kotlin, SQL",
-            "Role: Engineer, Acme, 2021-03 to now",
+            "Role: Engineer, Acme, Dublin, 2021-03 to now",
             "  - Cut time by 40%",
             "Role: Intern, Initech, 2019-06 to 2019-09",
             "Role: Volunteer, Globex\n",
+            "Qualification: BSc Computer Science, University of Leeds, First, 2013-09 to 2017-06\n  Thesis on distributed caches\n",
+            "Qualification: MSc Data Science, University of Edinburgh, 2024-09 to ongoing",
+            "Qualification: A levels, Leeds Grammar, 2013\n",
             "Projects: CV writer; Job matcher",
             "Certifications: AWS Developer",
             "Languages: English; Irish",

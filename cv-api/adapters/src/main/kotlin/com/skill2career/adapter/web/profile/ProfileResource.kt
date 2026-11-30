@@ -6,9 +6,12 @@ import com.skill2career.application.profile.SaveProfile
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
+import org.springframework.http.ProblemDetail
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -36,4 +39,9 @@ class ProfileResource(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody request: ProfileRequest,
     ): ProfileResponse = ProfileResponse.of(saveProfile.save(request.toProfile(jwt.ownerId())))
+
+    /** A rule across fields, eg a job or a summary, that the field checks cannot see. */
+    @ExceptionHandler(IllegalArgumentException::class)
+    fun refused(refused: IllegalArgumentException): ProblemDetail =
+        ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, refused.message ?: "That profile cannot be saved.")
 }

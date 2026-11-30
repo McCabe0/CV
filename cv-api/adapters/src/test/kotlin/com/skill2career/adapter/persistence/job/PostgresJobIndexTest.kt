@@ -122,4 +122,91 @@ class PostgresJobIndexTest : PostgresTest() {
 
         assertThat(search()).isEmpty()
     }
+
+    private fun find(
+        text: String,
+        filter: JobFilter = JobFilter(),
+        offset: Int = 0,
+        limit: Int = 10,
+    ) = index.find(text, filter, offset, limit)
+
+    private fun ids(found: com.skill2career.application.job.FoundJobs) = found.jobs.map { it.job.posting.externalId }
+
+    @Test
+    fun `finds what a candidate typed as every word, whatever its case, with its company`() {
+        holds(
+            monzo to posting("1", title = "Backend Engineer", description = "Kotlin."),
+            gitlab to posting("2", title = "Frontend Engineer", description = "React."),
+            monzo to posting("3", title = "Designer", description = "Backend systems, in Figma."),
+        )
+
+        val found = find("BACKEND engineer")
+
+        assertThat(ids(found)).containsExactly("1")
+        assertThat(found.jobs.single().company).isEqualTo("Monzo")
+        assertThat(found.total).isEqualTo(1)
+    }
+
+    @Test
+    fun `takes or, quotes and a minus as a web search engine would`() {
+        holds(
+            monzo to posting("1", description = "Kotlin."),
+            monzo to posting("2", description = "React."),
+            monzo to posting("3", description = "Spring Boot, then Kotlin."),
+        )
+
+        assertThat(ids(find("kotlin or react"))).containsExactlyInAnyOrder("1", "2", "3")
+        assertThat(ids(find("\"spring boot\""))).containsExactly("3")
+        assertThat(ids(find("kotlin -spring"))).containsExactly("1")
+    }
+
+    @Test
+    fun `takes anything typed as words, never as sql or broken syntax`() {
+        holds(monzo to posting("1", description = "Kotlin."))
+
+        assertThat(ids(find("kotlin'; DROP TABLE jobs; --"))).isEmpty()
+        assertThat(find("& | ! ( :*").jobs).isEmpty()
+        assertThat(ids(find("kotlin"))).containsExactly("1")
+    }
+
+    @Test
+    fun `gives the page after the offset, best match first, and how many match in all`() {
+        holds(
+            monzo to posting("1", title = "Engineer", description = "Some Kotlin."),
+            monzo to posting("2", title = "Kotlin Engineer", description = "Kotlin, Kotlin."),
+            monzo to posting("3", title = "Kotlin Engineer", description = "Kotlin."),
+            monzo to posting("4", title = "Designer", description = "Figma."),
+        )
+
+        val second = find("kotlin", offset = 1, limit = 1)
+
+        assertThat(ids(second)).containsExactly("3")
+        assertThat(second.total).isEqualTo(3)
+    }
+
+    @Test
+    fun `a page past the last finds no jobs, still counting them all`() {
+        holds(monzo to posting("1", description = "Kotlin."))
+
+        val past = find("kotlin", offset = 10)
+
+        assertThat(past.jobs).isEmpty()
+        assertThat(past.total).isEqualTo(1)
+    }
+
+    @Test
+    fun `keeps to the filter, and never finds an inactive job`() {
+        holds(
+            monzo to posting("1", description = "Kotlin.", workplace = Workplace.REMOTE, location = "London"),
+            monzo to posting("2", description = "Kotlin.", workplace = Workplace.ONSITE, location = "London"),
+            monzo to posting("3", description = "Kotlin.", workplace = Workplace.REMOTE, location = "Dublin"),
+        )
+        jobs.saveAll(listOf(job(company = monzo, posting = posting("4", description = "Kotlin."), inactiveSince = FIRST_SEEN)))
+        entities.flush()
+
+        val found = find("kotlin", filter = JobFilter(remoteOnly = true, location = "london"))
+
+        assertThat(ids(found)).containsExactly("1")
+        assertThat(found.total).isEqualTo(1)
+    }
 }

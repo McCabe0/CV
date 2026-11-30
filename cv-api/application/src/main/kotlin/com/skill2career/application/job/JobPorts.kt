@@ -22,7 +22,25 @@ interface JobIndex {
         filter: JobFilter,
         limit: Int,
     ): List<ListedJob>
+
+    /**
+     * The active jobs that [filter] accepts and that match what a candidate typed, as a web search engine
+     * reads it: every word, unless they say "or". Best text match first, [limit] of them after the first
+     * [offset], and how many match in all.
+     */
+    fun find(
+        text: String,
+        filter: JobFilter,
+        offset: Int,
+        limit: Int,
+    ): FoundJobs
 }
+
+/** Some of the jobs a search found, and how many it found in all. */
+data class FoundJobs(
+    val jobs: List<ListedJob>,
+    val total: Int,
+)
 
 /** One applicant tracking system's public job board. Throws when the board cannot be read. */
 interface JobSource {

@@ -9,8 +9,8 @@ object ProfileFixtures {
         ownerId: OwnerId = OWNER,
         name: String = "Casey Candidate",
         skills: List<String> = listOf("Kotlin", "Spring Boot", "PostgreSQL"),
-        experience: String = "Five years building payment APIs.",
-        education: String = "BSc Computer Science",
+        experience: String? = "Five years building payment APIs.",
+        education: String? = "BSc Computer Science",
         targetRole: String? = "Backend Engineer",
         location: String? = "London",
         email: String? = "casey@example.com",
@@ -24,6 +24,7 @@ object ProfileFixtures {
                     bullets = listOf("Cut settlement time by 40%"),
                 ),
             ),
+        educationHistory: List<Education> = emptyList(),
     ): Profile =
         Profile(
             id = id,
@@ -36,5 +37,6 @@ object ProfileFixtures {
             location = location,
             contact = Contact(email = email),
             workHistory = workHistory,
+            educationHistory = educationHistory,
         )
 }

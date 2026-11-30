@@ -33,6 +33,35 @@ data class JobMatch(
     val matchedSkills: List<String>,
 )
 
+/** One page of jobs, numbered from 1, and how many there are on all the pages together. */
+data class JobPage(
+    val jobs: List<JobMatch>,
+    val page: Int,
+    val total: Int,
+) {
+    val totalPages: Int get() = (total + SIZE - 1) / SIZE
+
+    companion object {
+        /** Jobs on a page. */
+        const val SIZE = 10
+
+        /** The furthest page that can be asked for, so a page's start is always a small number. */
+        const val MAX_PAGE = 1000
+
+        /** How many jobs come before [page]. */
+        fun offset(page: Int): Int {
+            require(page in 1..MAX_PAGE) { "a page is from 1 to $MAX_PAGE" }
+            return (page - 1) * SIZE
+        }
+
+        /** The [page] of [all]: empty past the last page. */
+        fun of(
+            all: List<JobMatch>,
+            page: Int,
+        ): JobPage = JobPage(all.drop(offset(page)).take(SIZE), page, all.size)
+    }
+}
+
 object Matching {
     /**
      * Whether [text] mentions [skill]: whatever its case, and as a whole word, so Java is not found in
@@ -55,10 +84,8 @@ object Matching {
         return candidates
             .filter { it.job.active }
             .map { listed ->
-                val posting = listed.job.posting
-                val text = posting.title + "\n" + posting.description
-                val matched = patterns.filterValues { it.containsMatchIn(text) }
-                val inTitle = matched.values.count { it.containsMatchIn(posting.title) }
+                val matched = matched(patterns, listed.job.posting)
+                val inTitle = matched.values.count { it.containsMatchIn(listed.job.posting.title) }
                 Ranked(JobMatch(listed.job, listed.company, matched.keys.toList()), inTitle)
             }.filter { it.match.matchedSkills.isNotEmpty() }
             .sortedWith(
@@ -67,6 +94,24 @@ object Matching {
                     .thenByDescending { it.match.job.firstSeenAt }
                     .thenBy { it.match.job.id },
             ).map { it.match }
+    }
+
+    /** A job the candidate found themselves, with which of their [skills] it asks for: maybe none. */
+    fun matchOf(
+        skills: List<String>,
+        listed: ListedJob,
+    ): JobMatch {
+        val matched = matched(skills.associateWith(::wholeWord), listed.job.posting)
+        return JobMatch(listed.job, listed.company, matched.keys.toList())
+    }
+
+    /** The skills, of [patterns], that the posting's title or description mentions. */
+    private fun matched(
+        patterns: Map<String, Regex>,
+        posting: JobPosting,
+    ): Map<String, Regex> {
+        val text = posting.title + "\n" + posting.description
+        return patterns.filterValues { it.containsMatchIn(text) }
     }
 
     private class Ranked(

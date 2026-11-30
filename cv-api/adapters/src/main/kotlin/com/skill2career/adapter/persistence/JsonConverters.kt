@@ -4,6 +4,7 @@ import com.skill2career.domain.cv.Answer
 import com.skill2career.domain.cv.Cv
 import com.skill2career.domain.cv.Question
 import com.skill2career.domain.cv.Round
+import com.skill2career.domain.profile.Education
 import com.skill2career.domain.profile.Fact
 import com.skill2career.domain.profile.WorkExperience
 import jakarta.persistence.AttributeConverter
@@ -36,6 +37,9 @@ class StringListConverter : JsonConverter<List<String>>(object : TypeReference<L
 
 @Converter
 class WorkHistoryConverter : JsonConverter<List<WorkExperience>>(object : TypeReference<List<WorkExperience>>() {})
+
+@Converter
+class EducationHistoryConverter : JsonConverter<List<Education>>(object : TypeReference<List<Education>>() {})
 
 @Converter
 class FactsConverter : JsonConverter<List<Fact>>(object : TypeReference<List<Fact>>() {})

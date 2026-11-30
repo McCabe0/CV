@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import { ProfileForm } from './ProfileForm'
-import { emptyValues, type ProfileFormState } from './profileValues'
+import { emptyJob, emptyValues, type ProfileFormState } from './profileValues'
 
 const initial: ProfileFormState = { values: { ...emptyValues, name: 'Casey' }, errors: {} }
 
@@ -19,7 +19,8 @@ describe('ProfileForm', () => {
 
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'About you',
-      'Skills and experience',
+      'Work history',
+      'Education',
       'More about you',
       'Contact details',
     ])
@@ -35,8 +36,8 @@ describe('ProfileForm', () => {
       'Location (optional)',
       'Right to work (optional)',
       'Skills',
-      'Experience',
-      'Education',
+      'Professional summary',
+      'Other education or training',
       'Projects (optional)',
       'Certifications (optional)',
       'Languages (optional)',
@@ -45,7 +46,8 @@ describe('ProfileForm', () => {
       'LinkedIn (optional)',
       'Portfolio or website (optional)',
     ]) {
-      expect(screen.getByRole('textbox', { name })).toBeInTheDocument()
+      // A job has a location too.
+      expect(screen.getAllByRole('textbox', { name })[0]).toBeInTheDocument()
     }
   })
 
@@ -53,9 +55,113 @@ describe('ProfileForm', () => {
     renderForm()
 
     expect(screen.getByText('Up to 5,000 characters.', { exact: false })).toBeInTheDocument()
-    await userEvent.type(screen.getByRole('textbox', { name: 'Experience' }), 'Five years.')
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Professional summary' }),
+      'Five years.',
+    )
     expect(screen.getByText('You have 4,989 characters remaining')).toBeInTheDocument()
     expect(screen.getByText('You have 2,000 characters remaining')).toBeInTheDocument()
+  })
+
+  it('asks about each job, with a month and year for its dates', () => {
+    renderForm()
+
+    const job = within(screen.getByRole('group', { name: 'Job 1' }))
+    for (const name of [
+      'Job title',
+      'Employer',
+      'Location (optional)',
+      'What you did and achieved (optional)',
+    ]) {
+      expect(job.getByRole('textbox', { name })).toBeInTheDocument()
+    }
+    const start = within(job.getByRole('group', { name: 'Start date' }))
+    expect(start.getAllByRole('textbox').map((box) => box.getAttribute('name'))).toEqual([
+      'jobs-0-start-month',
+      'jobs-0-start-year',
+    ])
+    expect(job.getByRole('checkbox', { name: 'I work here now' })).not.toBeChecked()
+    expect(job.getByRole('button', { name: 'Remove job 1' })).toHaveAttribute(
+      'value',
+      'remove-job-0',
+    )
+  })
+
+  it('asks about each qualification', () => {
+    renderForm()
+
+    const study = within(screen.getByRole('group', { name: 'Qualification 1' }))
+    expect(study.getByRole('textbox', { name: 'Qualification' })).toBeInTheDocument()
+    expect(
+      study.getByRole('textbox', { name: 'School, college or university' }),
+    ).toBeInTheDocument()
+    expect(study.getByRole('textbox', { name: 'Grade (optional)' })).toBeInTheDocument()
+  })
+
+  it('shows each saved job, ticked when current', () => {
+    renderForm({
+      ...initial,
+      values: {
+        ...initial.values,
+        jobs: [
+          { ...emptyJob, title: 'Lead', current: 'yes' },
+          { ...emptyJob, title: 'Engineer' },
+        ],
+      },
+    })
+
+    const second = within(screen.getByRole('group', { name: 'Job 2' }))
+    expect(second.getByRole('textbox', { name: 'Job title' })).toHaveValue('Engineer')
+    expect(within(screen.getByRole('group', { name: 'Job 1' })).getByRole('checkbox')).toBeChecked()
+  })
+
+  it('asks the action to add a job, sending what was typed', async () => {
+    const action = jest.fn(async () => initial)
+    renderForm(initial, action)
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Job title' }), 'Engineer')
+    await userEvent.click(screen.getByRole('button', { name: 'Add another job' }))
+
+    const data = (action.mock.calls[0] as unknown as [ProfileFormState, FormData])[1]
+    expect(data.get('intent')).toBe('add-job')
+    expect(data.get('jobs-0-title')).toBe('Engineer')
+  })
+
+  it('saves, not removes, when enter is pressed in a field', async () => {
+    const action = jest.fn(async () => initial)
+    renderForm(initial, action)
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Full name' }), '{Enter}')
+
+    const data = (action.mock.calls[0] as unknown as [ProfileFormState, FormData])[1]
+    expect(data.get('intent')).toBeNull()
+  })
+
+  it('puts the cursor where the action says, eg in a job just added', () => {
+    renderForm({
+      ...initial,
+      values: { ...initial.values, jobs: [emptyJob, emptyJob] },
+      focus: 'jobs-1-title',
+    })
+
+    expect(
+      within(screen.getByRole('group', { name: 'Job 2' })).getByRole('textbox', {
+        name: 'Job title',
+      }),
+    ).toHaveFocus()
+  })
+
+  it('links a problem with a date to its first box', () => {
+    renderForm({
+      ...initial,
+      errors: { 'jobs-0-start': 'Enter the year you started job 1' },
+    })
+
+    expect(screen.getByRole('link', { name: 'Enter the year you started job 1' })).toHaveAttribute(
+      'href',
+      '#jobs-0-start-month',
+    )
+    expect(document.getElementById('jobs-0-start-month')).toBeInTheDocument()
   })
 
   it('starts with what was entered', () => {

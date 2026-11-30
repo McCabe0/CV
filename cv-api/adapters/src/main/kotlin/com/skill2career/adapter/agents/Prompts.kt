@@ -53,10 +53,22 @@ internal object Prompts {
             line("Skills", profile.skills.joinToString(", "))
             line("Experience", profile.experience)
             profile.workHistory.forEach { role ->
-                line("Role", listOfNotNull(role.title, role.company, dates(role.startDate, role.endDate)).joinToString(", "))
+                line(
+                    "Role",
+                    listOfNotNull(role.title, role.company, role.location, dates(role.startDate, role.endDate, "now"))
+                        .joinToString(", "),
+                )
                 role.bullets.forEach { appendLine("  - $it") }
             }
             line("Education", profile.education)
+            profile.educationHistory.forEach { study ->
+                line(
+                    "Qualification",
+                    listOfNotNull(study.qualification, study.institution, study.grade, dates(study.startDate, study.endDate, "ongoing"))
+                        .joinToString(", "),
+                )
+                study.details?.let { appendLine("  $it") }
+            }
             list("Projects", profile.projects)
             list("Certifications", profile.certifications)
             list("Languages", profile.languages)
@@ -125,10 +137,12 @@ internal object Prompts {
             appendLine("</earlier>")
         }
 
+    /** From and to; with no end, still going. With no start, the end alone, as a degree is often given by its year. */
     private fun dates(
         start: String?,
         end: String?,
-    ) = start?.let { "$it to ${end ?: "now"}" }
+        current: String,
+    ) = start?.let { "$it to ${end ?: current}" } ?: end
 
     private fun StringBuilder.line(
         label: String,

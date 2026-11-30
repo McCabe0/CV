@@ -213,6 +213,22 @@ services:
       APP_ROLES: job-worker
       OTEL_SERVICE_NAME: job-worker
 
+  # Runs once on each start, then exits: a profile for each test user who has none yet, so the CV and jobs
+  # zones work straight away. Profiles you have changed are kept. `bash local/seed-profiles.sh` puts them back.
+  seed:
+    image: curlimages/curl:8.11.1
+    depends_on:
+      api:
+        condition: service_healthy
+    entrypoint: ["sh", "/seed-profiles.sh", "--keep-existing"]
+    environment:
+      # Keycloak names itself localhost:8180 in the token whichever address issues it, so the api accepts it.
+      KEYCLOAK: http://keycloak:8080
+      API: http://api:8080/api
+    volumes:
+      - ./local/seed-profiles.sh:/seed-profiles.sh:ro
+    restart: "no"
+
   # The ui: the shell owns localhost:3000 and routes each zone's base path to it. See decisions/ui.md.
   shell:
     build:
@@ -268,6 +284,9 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy
+      # Waiting on the seed also tells `up --wait` that the seed is meant to exit.
+      seed:
+        condition: service_completed_successfully
     environment:
       <<: *ui-environment
 

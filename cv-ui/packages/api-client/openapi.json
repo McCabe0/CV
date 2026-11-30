@@ -258,11 +258,78 @@
         }
       }
     },
+    "/jobs/search": {
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Search every live job",
+        "description": "What you type, as a web search engine reads it: every word, unless you say or; a phrase in quotes; a word to leave out after a minus. Best match first, 10 a page. No profile needed; with one, each job says which of your skills it asks for.",
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "What to search for, eg backend engineer.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "remoteOnly",
+            "in": "query",
+            "description": "Only jobs whose board says they are remote.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "description": "Only jobs whose location names this, eg London or UK.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Which page, from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobs/matches": {
       "get": {
         "tags": ["jobs"],
         "summary": "Jobs that fit your skills",
-        "description": "Best first, at most 50. 404 until you have saved a profile.",
+        "description": "Best first, 10 a page. 404 until you have saved a profile.",
         "operationId": "matches",
         "parameters": [
           {
@@ -285,6 +352,19 @@
               "maxLength": 100,
               "minLength": 0
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Which page, from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1
+            }
           }
         ],
         "responses": {
@@ -293,10 +373,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/JobMatchResponse"
-                  }
+                  "$ref": "#/components/schemas/JobPageResponse"
                 }
               }
             }
@@ -400,9 +477,50 @@
   },
   "components": {
     "schemas": {
+      "EducationRequest": {
+        "type": "object",
+        "description": "A qualification the candidate has, or is studying for.",
+        "properties": {
+          "qualification": {
+            "type": "string",
+            "example": "BSc Computer Science",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "institution": {
+            "type": "string",
+            "example": "University of Leeds",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "startDate": {
+            "type": ["string", "null"],
+            "description": "A year, or a year and month.",
+            "example": "2014-09",
+            "pattern": "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
+          },
+          "endDate": {
+            "type": ["string", "null"],
+            "description": "A year, or a year and month. Empty while still studying.",
+            "pattern": "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
+          },
+          "grade": {
+            "type": ["string", "null"],
+            "example": "First class honours",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "details": {
+            "type": ["string", "null"],
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        },
+        "required": ["institution", "qualification"]
+      },
       "ProfileRequest": {
         "type": "object",
-        "description": "What the candidate tells us about themselves. The CV is written only from this.",
+        "description": "What the candidate tells us about themselves. The CV is written only from this. It needs a job in workHistory or a summary in experience, and a qualification in educationHistory or education.",
         "properties": {
           "name": {
             "type": "string",
@@ -423,12 +541,14 @@
             "minItems": 0
           },
           "experience": {
-            "type": "string",
+            "type": ["string", "null"],
+            "description": "A summary of their experience. Needed only without a job in workHistory.",
             "maxLength": 5000,
             "minLength": 0
           },
           "education": {
-            "type": "string",
+            "type": ["string", "null"],
+            "description": "Education as text. Needed only without a qualification in educationHistory.",
             "maxLength": 2000,
             "minLength": 0
           },
@@ -512,12 +632,19 @@
             },
             "maxItems": 30,
             "minItems": 0
+          },
+          "educationHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EducationRequest"
+            },
+            "maxItems": 20,
+            "minItems": 0
           }
         },
         "required": [
           "certifications",
-          "education",
-          "experience",
+          "educationHistory",
           "languages",
           "name",
           "projects",
@@ -541,15 +668,14 @@
           },
           "startDate": {
             "type": ["string", "null"],
+            "description": "A year, or a year and month.",
             "example": "2021-03",
-            "maxLength": 20,
-            "minLength": 0
+            "pattern": "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
           },
           "endDate": {
             "type": ["string", "null"],
-            "description": "Empty while the role is current.",
-            "maxLength": 20,
-            "minLength": 0
+            "description": "A year, or a year and month. Empty while the role is current.",
+            "pattern": "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
           },
           "bullets": {
             "type": "array",
@@ -560,9 +686,39 @@
             },
             "maxItems": 20,
             "minItems": 0
+          },
+          "location": {
+            "type": ["string", "null"],
+            "example": "Dublin",
+            "maxLength": 100,
+            "minLength": 0
           }
         },
         "required": ["bullets", "company", "title"]
+      },
+      "Education": {
+        "type": "object",
+        "properties": {
+          "qualification": {
+            "type": "string"
+          },
+          "institution": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": ["string", "null"]
+          },
+          "endDate": {
+            "type": ["string", "null"]
+          },
+          "grade": {
+            "type": ["string", "null"]
+          },
+          "details": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["institution", "qualification"]
       },
       "ProfileResponse": {
         "type": "object",
@@ -581,10 +737,10 @@
             }
           },
           "experience": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "education": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "targetRole": {
             "type": ["string", "null"]
@@ -633,12 +789,17 @@
             "items": {
               "$ref": "#/components/schemas/WorkExperience"
             }
+          },
+          "educationHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Education"
+            }
           }
         },
         "required": [
           "certifications",
-          "education",
-          "experience",
+          "educationHistory",
           "id",
           "languages",
           "name",
@@ -667,6 +828,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "location": {
+            "type": ["string", "null"]
           }
         },
         "required": ["bullets", "company", "title"]
@@ -1055,6 +1219,34 @@
           }
         },
         "required": ["applyUrl", "company", "firstSeenAt", "id", "matchedSkills", "title"]
+      },
+      "JobPageResponse": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobMatchResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["jobs", "page", "pageSize", "total", "totalPages"]
       },
       "SseEmitter": {
         "type": "object",

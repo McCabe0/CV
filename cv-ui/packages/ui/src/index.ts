@@ -3,7 +3,15 @@ export { NotFound } from './NotFound'
 export { AppLayout } from './AppLayout'
 export { SkipLink } from './SkipLink'
 export { ErrorSummary, type FormError } from './ErrorSummary'
-export { DateField, Radios, SelectField, TextArea, TextField, type DateValue } from './fields'
+export {
+  Checkbox,
+  DateField,
+  Radios,
+  SelectField,
+  TextArea,
+  TextField,
+  type DateValue,
+} from './fields'
 export { CharacterCount } from './CharacterCount'
 export { SummaryList } from './SummaryList'
 export { useErrorTitle } from './useErrorTitle'

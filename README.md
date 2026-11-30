@@ -146,9 +146,12 @@ If the free `gemini-flash-latest` answers 503, high demand, set `LLM_MODEL=gemin
 
 ```bash
 docker compose up -d --build --wait
-bash local/seed-profiles.sh   # a profile for each test user
 bash local/crawl-now.sh       # crawl the job boards now, rather than wait for the daily crawl
 ```
+
+Each start gives every test user who has no profile yet a seeded one, with jobs and a qualification, so
+the CV and jobs zones work straight away. A profile you have changed is kept across restarts. To put the
+seeded profiles back, run `bash local/seed-profiles.sh`.
 
 The first build takes 5 to 10 minutes, as it compiles the api and builds the five Next.js apps. After
 that, a start takes seconds. Then open http://localhost:3000 and sign in:

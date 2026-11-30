@@ -136,6 +136,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/jobs/search': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Search every live job
+     * @description What you type, as a web search engine reads it: every word, unless you say or; a phrase in quotes; a word to leave out after a minus. Best match first, 10 a page. No profile needed; with one, each job says which of your skills it asks for.
+     */
+    get: operations['search']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/jobs/matches': {
     parameters: {
       query?: never
@@ -145,7 +165,7 @@ export interface paths {
     }
     /**
      * Jobs that fit your skills
-     * @description Best first, at most 50. 404 until you have saved a profile.
+     * @description Best first, 10 a page. 404 until you have saved a profile.
      */
     get: operations['matches']
     put?: never
@@ -220,7 +240,24 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
-    /** @description What the candidate tells us about themselves. The CV is written only from this. */
+    /** @description A qualification the candidate has, or is studying for. */
+    EducationRequest: {
+      /** @example BSc Computer Science */
+      qualification: string
+      /** @example University of Leeds */
+      institution: string
+      /**
+       * @description A year, or a year and month.
+       * @example 2014-09
+       */
+      startDate?: string | null
+      /** @description A year, or a year and month. Empty while still studying. */
+      endDate?: string | null
+      /** @example First class honours */
+      grade?: string | null
+      details?: string | null
+    }
+    /** @description What the candidate tells us about themselves. The CV is written only from this. It needs a job in workHistory or a summary in experience, and a qualification in educationHistory or education. */
     ProfileRequest: {
       /** @example Casey Candidate */
       name: string
@@ -232,8 +269,10 @@ export interface components {
        *     ]
        */
       skills: string[]
-      experience: string
-      education: string
+      /** @description A summary of their experience. Needed only without a job in workHistory. */
+      experience?: string | null
+      /** @description Education as text. Needed only without a qualification in educationHistory. */
+      education?: string | null
       targetRole?: string | null
       yearsOfExperience?: string | null
       location?: string | null
@@ -247,24 +286,38 @@ export interface components {
       linkedin?: string | null
       portfolio?: string | null
       workHistory: components['schemas']['WorkExperienceRequest'][]
+      educationHistory: components['schemas']['EducationRequest'][]
     }
     /** @description A role the candidate has held. */
     WorkExperienceRequest: {
       company: string
       title: string
-      /** @example 2021-03 */
+      /**
+       * @description A year, or a year and month.
+       * @example 2021-03
+       */
       startDate?: string | null
-      /** @description Empty while the role is current. */
+      /** @description A year, or a year and month. Empty while the role is current. */
       endDate?: string | null
       bullets: string[]
+      /** @example Dublin */
+      location?: string | null
+    }
+    Education: {
+      qualification: string
+      institution: string
+      startDate?: string | null
+      endDate?: string | null
+      grade?: string | null
+      details?: string | null
     }
     ProfileResponse: {
       /** Format: int64 */
       id: number
       name: string
       skills: string[]
-      experience: string
-      education: string
+      experience?: string | null
+      education?: string | null
       targetRole?: string | null
       yearsOfExperience?: string | null
       location?: string | null
@@ -277,6 +330,7 @@ export interface components {
       linkedin?: string | null
       portfolio?: string | null
       workHistory: components['schemas']['WorkExperience'][]
+      educationHistory: components['schemas']['Education'][]
     }
     WorkExperience: {
       company: string
@@ -284,6 +338,7 @@ export interface components {
       startDate?: string | null
       endDate?: string | null
       bullets: string[]
+      location?: string | null
     }
     AnswerRequest: {
       /** Format: int32 */
@@ -419,6 +474,17 @@ export interface components {
       matchedSkills: string[]
       /** Format: date-time */
       firstSeenAt: string
+    }
+    JobPageResponse: {
+      jobs: components['schemas']['JobMatchResponse'][]
+      /** Format: int32 */
+      page: number
+      /** Format: int32 */
+      pageSize: number
+      /** Format: int32 */
+      total: number
+      /** Format: int32 */
+      totalPages: number
     }
     SseEmitter: {
       /** Format: int64 */
@@ -635,13 +701,17 @@ export interface operations {
       }
     }
   }
-  matches: {
+  search: {
     parameters: {
-      query?: {
+      query: {
+        /** @description What to search for, eg backend engineer. */
+        q: string
         /** @description Only jobs whose board says they are remote. */
         remoteOnly?: boolean
         /** @description Only jobs whose location names this, eg London or UK. */
         location?: string
+        /** @description Which page, from 1. */
+        page?: number
       }
       header?: never
       path?: never
@@ -655,7 +725,34 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['JobMatchResponse'][]
+          'application/json': components['schemas']['JobPageResponse']
+        }
+      }
+    }
+  }
+  matches: {
+    parameters: {
+      query?: {
+        /** @description Only jobs whose board says they are remote. */
+        remoteOnly?: boolean
+        /** @description Only jobs whose location names this, eg London or UK. */
+        location?: string
+        /** @description Which page, from 1. */
+        page?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['JobPageResponse']
         }
       }
     }

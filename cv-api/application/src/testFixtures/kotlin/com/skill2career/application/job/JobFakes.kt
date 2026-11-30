@@ -27,17 +27,42 @@ class InMemoryJobIndex : JobIndex {
         held += jobs
     }
 
+    class Find(
+        val text: String,
+        val filter: JobFilter,
+        val offset: Int,
+        val limit: Int,
+    )
+
+    val finds = mutableListOf<Find>()
+
     override fun search(
         terms: List<String>,
         filter: JobFilter,
         limit: Int,
     ): List<ListedJob> {
         searches += Search(terms.toList(), filter)
-        return held
-            .filter { (job) -> job.active && filter.accepts(job.posting) }
-            .filter { (job) -> terms.any { Matching.mentions(job.posting.title + "\n" + job.posting.description, it) } }
+        return live(filter)
+            .filter { (job) -> terms.any { Matching.mentions(textOf(job), it) } }
             .take(limit)
     }
+
+    /** Like the real index's search: every word typed must be mentioned. */
+    override fun find(
+        text: String,
+        filter: JobFilter,
+        offset: Int,
+        limit: Int,
+    ): FoundJobs {
+        finds += Find(text, filter, offset, limit)
+        val words = text.split(Regex("\\s+")).filter { it.isNotBlank() }
+        val found = live(filter).filter { (job) -> words.all { Matching.mentions(textOf(job), it) } }
+        return FoundJobs(found.drop(offset).take(limit), found.size)
+    }
+
+    private fun live(filter: JobFilter) = held.filter { (job) -> job.active && filter.accepts(job.posting) }
+
+    private fun textOf(job: Job) = job.posting.title + "\n" + job.posting.description
 }
 
 class InMemoryTrackedCompanyStore(
