@@ -17,9 +17,27 @@ class ProfileTest {
     }
 
     @Test
-    fun `needs experience and education`() {
-        assertThatThrownBy { profile(experience = "") }.isInstanceOf(IllegalArgumentException::class.java)
+    fun `needs a job or a summary of experience`() {
+        assertThatThrownBy { profile(experience = " ", workHistory = emptyList()) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+        assertThat(profile(experience = null).workHistory).isNotEmpty()
+        assertThat(profile(workHistory = emptyList()).experience).isNotBlank()
+    }
+
+    @Test
+    fun `needs education, as text or as a qualification`() {
+        val degree = Education(qualification = "BSc Computer Science", institution = "University of Leeds")
+
         assertThatThrownBy { profile(education = "") }.isInstanceOf(IllegalArgumentException::class.java)
+        assertThat(profile(education = null, educationHistory = listOf(degree)).educationHistory).containsExactly(degree)
+    }
+
+    @Test
+    fun `a qualification needs its name and where it was studied`() {
+        assertThatThrownBy { Education(qualification = " ", institution = "Leeds") }
+            .isInstanceOf(IllegalArgumentException::class.java)
+        assertThatThrownBy { Education(qualification = "BSc", institution = " ") }
+            .isInstanceOf(IllegalArgumentException::class.java)
     }
 
     @Test

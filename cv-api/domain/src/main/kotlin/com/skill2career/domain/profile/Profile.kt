@@ -17,13 +17,31 @@ data class Contact(
     val portfolio: String? = null,
 )
 
+/** A role the candidate has held. Dates are as given, eg `2021-03`; no end date while it is current. */
 data class WorkExperience(
     val company: String,
     val title: String,
     val startDate: String? = null,
     val endDate: String? = null,
     val bullets: List<String> = emptyList(),
+    val location: String? = null,
 )
+
+/** A qualification, and where and when it was studied for. */
+data class Education(
+    val qualification: String,
+    val institution: String,
+    val startDate: String? = null,
+    val endDate: String? = null,
+    val grade: String? = null,
+    /** Modules, a thesis, awards: anything else worth saying. */
+    val details: String? = null,
+) {
+    init {
+        require(qualification.isNotBlank()) { "education needs its qualification" }
+        require(institution.isNotBlank()) { "education needs where it was studied" }
+    }
+}
 
 /** Something the candidate told the interviewer: as much a fact for their CVs as the rest of the profile. */
 data class Fact(
@@ -45,8 +63,10 @@ data class Profile(
     val ownerId: OwnerId,
     val name: String,
     val skills: Skills,
-    val experience: String,
-    val education: String,
+    /** A summary of their experience, in their words. Optional once they give a job. */
+    val experience: String? = null,
+    /** Education told as text: older profiles', or training that is not a qualification. */
+    val education: String? = null,
     val targetRole: String? = null,
     val yearsOfExperience: String? = null,
     val location: String? = null,
@@ -56,13 +76,16 @@ data class Profile(
     val languages: List<String> = emptyList(),
     val contact: Contact = Contact(),
     val workHistory: List<WorkExperience> = emptyList(),
+    val educationHistory: List<Education> = emptyList(),
     /** The interviewer's answers, kept so a later CV uses them and the same question is not asked again. */
     val facts: List<Fact> = emptyList(),
 ) {
     init {
         require(name.isNotBlank()) { "a profile needs a name" }
-        require(experience.isNotBlank()) { "a profile needs experience" }
-        require(education.isNotBlank()) { "a profile needs education" }
+        require(!experience.isNullOrBlank() || workHistory.isNotEmpty()) {
+            "a profile needs a job, or a summary of experience"
+        }
+        require(!education.isNullOrBlank() || educationHistory.isNotEmpty()) { "a profile needs education" }
     }
 
     /** Adds the candidate's new answers. A newer answer to a question replaces the older, in its place. */

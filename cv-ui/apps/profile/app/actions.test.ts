@@ -35,6 +35,7 @@ const saved = {
   languages: [],
   email: 'casey@example.com',
   workHistory: [],
+  educationHistory: [],
 }
 
 const SORRY = 'Sorry, your profile could not be saved. Try again later.'
@@ -96,6 +97,30 @@ describe('saveProfile', () => {
     PUT.mockResolvedValue({ data: undefined, error: {}, response: { status: 500 } })
 
     expect((await saveProfile(initial, validForm())).formError).toBe(SORRY)
+  })
+
+  it('adds a job without saving, keeping what was typed', async () => {
+    const data = validForm()
+    data.set('jobs-0-title', 'Engineer')
+    data.set('intent', 'add-job')
+
+    const state = await saveProfile(initial, data)
+
+    expect(PUT).not.toHaveBeenCalled()
+    expect(state.values.jobs.map((job) => job.title)).toEqual(['Engineer', ''])
+    expect(state.values.name).toBe('Casey')
+    expect(state.focus).toBe('jobs-1-title')
+  })
+
+  it('removes a qualification without saving, and without checking the form', async () => {
+    const data = form({ 'studies-0-qualification': 'BSc', 'studies-1-qualification': 'MSc' })
+    data.set('intent', 'remove-study-0')
+
+    const state = await saveProfile(initial, data)
+
+    expect(PUT).not.toHaveBeenCalled()
+    expect(state.values.studies.map((study) => study.qualification)).toEqual(['MSc'])
+    expect(state.errors).toEqual({})
   })
 
   it('says sorry when the api cannot be reached', async () => {

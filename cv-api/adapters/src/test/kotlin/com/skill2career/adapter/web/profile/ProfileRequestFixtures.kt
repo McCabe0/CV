@@ -16,11 +16,12 @@ object ProfileRequestFixtures {
     fun request(
         name: String = "Casey Candidate",
         skills: List<String> = listOf("Kotlin", "Spring Boot", "PostgreSQL"),
-        experience: String = "Five years building payment APIs.",
-        education: String = "BSc Computer Science",
+        experience: String? = "Five years building payment APIs.",
+        education: String? = "BSc Computer Science",
         email: String? = "casey@example.com",
         linkedin: String? = "https://www.linkedin.com/in/casey",
         workHistory: List<WorkExperienceRequest> = listOf(work()),
+        educationHistory: List<EducationRequest> = emptyList(),
     ): ProfileRequest =
         ProfileRequest(
             name = name,
@@ -39,5 +40,6 @@ object ProfileRequestFixtures {
             linkedin = linkedin,
             portfolio = null,
             workHistory = workHistory,
+            educationHistory = educationHistory,
         )
 }

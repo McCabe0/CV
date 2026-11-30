@@ -1,9 +1,11 @@
 package com.skill2career.adapter.persistence.profile
 
+import com.skill2career.adapter.persistence.EducationHistoryConverter
 import com.skill2career.adapter.persistence.FactsConverter
 import com.skill2career.adapter.persistence.StringListConverter
 import com.skill2career.adapter.persistence.WorkHistoryConverter
 import com.skill2career.domain.profile.Contact
+import com.skill2career.domain.profile.Education
 import com.skill2career.domain.profile.Fact
 import com.skill2career.domain.profile.OwnerId
 import com.skill2career.domain.profile.Profile
@@ -31,8 +33,8 @@ class ProfileEntity(
     var name: String,
     @Convert(converter = StringListConverter::class)
     var skills: List<String>,
-    var experience: String,
-    var education: String,
+    var experience: String?,
+    var education: String?,
     var targetRole: String?,
     var yearsOfExperience: String?,
     var location: String?,
@@ -50,6 +52,9 @@ class ProfileEntity(
     @Column(name = "work_history_json")
     @Convert(converter = WorkHistoryConverter::class)
     var workHistory: List<WorkExperience>,
+    @Column(name = "education_history_json")
+    @Convert(converter = EducationHistoryConverter::class)
+    var educationHistory: List<Education>,
     @Column(name = "facts_json")
     @Convert(converter = FactsConverter::class)
     var facts: List<Fact>,
@@ -79,6 +84,7 @@ class ProfileEntity(
             languages = languages,
             contact = Contact(email = email, phone = phone, linkedin = linkedin, portfolio = portfolio),
             workHistory = workHistory,
+            educationHistory = educationHistory,
             facts = facts,
         )
 
@@ -103,6 +109,7 @@ class ProfileEntity(
                 linkedin = profile.contact.linkedin,
                 portfolio = profile.contact.portfolio,
                 workHistory = profile.workHistory,
+                educationHistory = profile.educationHistory,
                 facts = profile.facts,
             )
     }

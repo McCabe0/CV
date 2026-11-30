@@ -1,9 +1,11 @@
 package com.skill2career.adapter.persistence.profile
 
 import com.skill2career.adapter.persistence.PostgresTest
+import com.skill2career.domain.profile.Education
 import com.skill2career.domain.profile.Fact
 import com.skill2career.domain.profile.OwnerId
 import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.profile.WorkExperience
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Import
@@ -31,6 +33,17 @@ class ProfileJpaAdapterTest : PostgresTest() {
         adapter.save(saved.copy(name = "Second"))
 
         assertThat(adapter.findByOwner(saved.ownerId)!!.name).isEqualTo("Second")
+    }
+
+    @Test
+    fun `keeps jobs and qualifications, with no summary or education text`() {
+        val job = WorkExperience("Acme", "Engineer", startDate = "2021-03", location = "Dublin")
+        val degree = Education("BSc Computer Science", "University of Leeds", endDate = "2017", grade = "First")
+
+        val saved =
+            adapter.save(profile(experience = null, education = null, workHistory = listOf(job), educationHistory = listOf(degree)))
+
+        assertThat(adapter.findByOwner(saved.ownerId)).isEqualTo(saved)
     }
 
     @Test

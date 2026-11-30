@@ -46,11 +46,23 @@ class ProfileResourceTest {
                 ProfileRequestFixtures.request(skills = emptyList()),
                 ProfileRequestFixtures.request(skills = listOf("")),
                 ProfileRequestFixtures.request(skills = List(51) { "skill $it" }),
-                ProfileRequestFixtures.request(experience = ""),
+                ProfileRequestFixtures.request(experience = "", workHistory = emptyList()),
                 ProfileRequestFixtures.request(education = ""),
+                ProfileRequestFixtures.request(educationHistory = listOf(EducationRequest(qualification = "", institution = "Leeds"))),
+                ProfileRequestFixtures.request(experience = "x".repeat(5001)),
                 ProfileRequestFixtures.request(email = "not-an-email"),
                 ProfileRequestFixtures.request(linkedin = "javascript:alert(1)"),
                 ProfileRequestFixtures.request(workHistory = listOf(ProfileRequestFixtures.work(company = ""))),
+                // Dates are a year, or a year and month, and end no earlier than they start.
+                ProfileRequestFixtures.request(workHistory = listOf(ProfileRequestFixtures.work().copy(startDate = "March 2021"))),
+                ProfileRequestFixtures.request(workHistory = listOf(ProfileRequestFixtures.work().copy(endDate = "2021-13"))),
+                ProfileRequestFixtures.request(
+                    workHistory = listOf(ProfileRequestFixtures.work().copy(startDate = "2021-03", endDate = "2021-02")),
+                ),
+                ProfileRequestFixtures.request(
+                    educationHistory =
+                        listOf(EducationRequest(qualification = "BA", institution = "Leeds", startDate = "2020", endDate = "2016")),
+                ),
             )
     }
 
@@ -89,6 +101,48 @@ class ProfileResourceTest {
 
         val saved = argumentCaptor<Profile>().apply { verify(saveProfile).save(capture()) }.firstValue
         assertThat(saved.ownerId).isEqualTo(OwnerId(SUB))
+    }
+
+    @Test
+    fun `saves jobs and qualifications, with no summary or education text needed`() {
+        whenever(saveProfile.save(any())).thenAnswer { (it.arguments[0] as Profile).copy(id = 7) }
+        val request =
+            ProfileRequestFixtures.request(
+                experience = " ",
+                education = null,
+                workHistory = listOf(ProfileRequestFixtures.work().copy(location = "Dublin")),
+                educationHistory =
+                    listOf(
+                        EducationRequest(
+                            qualification = "BSc Computer Science",
+                            institution = "University of Leeds",
+                            endDate = "2017",
+                            grade = "First",
+                        ),
+                    ),
+            )
+
+        mockMvc
+            .perform(putProfile(request).with(candidate()))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.workHistory[0].location").value("Dublin"))
+            .andExpect(jsonPath("$.educationHistory[0].institution").value("University of Leeds"))
+            .andExpect(jsonPath("$.educationHistory[0].grade").value("First"))
+
+        val saved = argumentCaptor<Profile>().apply { verify(saveProfile).save(capture()) }.firstValue
+        assertThat(saved.experience).isNull()
+        assertThat(saved.educationHistory.single().startDate).isNull()
+    }
+
+    @Test
+    fun `takes an end in the same year as a start with a month, as only the year is known`() {
+        whenever(saveProfile.save(any())).thenAnswer { (it.arguments[0] as Profile).copy(id = 7) }
+        val request =
+            ProfileRequestFixtures.request(
+                workHistory = listOf(ProfileRequestFixtures.work().copy(startDate = "2021-03", endDate = "2021")),
+            )
+
+        mockMvc.perform(putProfile(request).with(candidate())).andExpect(status().isOk)
     }
 
     @ParameterizedTest

@@ -400,9 +400,50 @@
   },
   "components": {
     "schemas": {
+      "EducationRequest": {
+        "type": "object",
+        "description": "A qualification the candidate has, or is studying for.",
+        "properties": {
+          "qualification": {
+            "type": "string",
+            "example": "BSc Computer Science",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "institution": {
+            "type": "string",
+            "example": "University of Leeds",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "startDate": {
+            "type": ["string", "null"],
+            "description": "A year, or a year and month.",
+            "example": "2014-09",
+            "pattern": "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
+          },
+          "endDate": {
+            "type": ["string", "null"],
+            "description": "A year, or a year and month. Empty while still studying.",
+            "pattern": "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
+          },
+          "grade": {
+            "type": ["string", "null"],
+            "example": "First class honours",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "details": {
+            "type": ["string", "null"],
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        },
+        "required": ["institution", "qualification"]
+      },
       "ProfileRequest": {
         "type": "object",
-        "description": "What the candidate tells us about themselves. The CV is written only from this.",
+        "description": "What the candidate tells us about themselves. The CV is written only from this. It needs a job in workHistory or a summary in experience, and a qualification in educationHistory or education.",
         "properties": {
           "name": {
             "type": "string",
@@ -423,12 +464,14 @@
             "minItems": 0
           },
           "experience": {
-            "type": "string",
+            "type": ["string", "null"],
+            "description": "A summary of their experience. Needed only without a job in workHistory.",
             "maxLength": 5000,
             "minLength": 0
           },
           "education": {
-            "type": "string",
+            "type": ["string", "null"],
+            "description": "Education as text. Needed only without a qualification in educationHistory.",
             "maxLength": 2000,
             "minLength": 0
           },
@@ -512,12 +555,19 @@
             },
             "maxItems": 30,
             "minItems": 0
+          },
+          "educationHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EducationRequest"
+            },
+            "maxItems": 20,
+            "minItems": 0
           }
         },
         "required": [
           "certifications",
-          "education",
-          "experience",
+          "educationHistory",
           "languages",
           "name",
           "projects",
@@ -541,15 +591,14 @@
           },
           "startDate": {
             "type": ["string", "null"],
+            "description": "A year, or a year and month.",
             "example": "2021-03",
-            "maxLength": 20,
-            "minLength": 0
+            "pattern": "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
           },
           "endDate": {
             "type": ["string", "null"],
-            "description": "Empty while the role is current.",
-            "maxLength": 20,
-            "minLength": 0
+            "description": "A year, or a year and month. Empty while the role is current.",
+            "pattern": "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
           },
           "bullets": {
             "type": "array",
@@ -560,9 +609,39 @@
             },
             "maxItems": 20,
             "minItems": 0
+          },
+          "location": {
+            "type": ["string", "null"],
+            "example": "Dublin",
+            "maxLength": 100,
+            "minLength": 0
           }
         },
         "required": ["bullets", "company", "title"]
+      },
+      "Education": {
+        "type": "object",
+        "properties": {
+          "qualification": {
+            "type": "string"
+          },
+          "institution": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": ["string", "null"]
+          },
+          "endDate": {
+            "type": ["string", "null"]
+          },
+          "grade": {
+            "type": ["string", "null"]
+          },
+          "details": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["institution", "qualification"]
       },
       "ProfileResponse": {
         "type": "object",
@@ -581,10 +660,10 @@
             }
           },
           "experience": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "education": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "targetRole": {
             "type": ["string", "null"]
@@ -633,12 +712,17 @@
             "items": {
               "$ref": "#/components/schemas/WorkExperience"
             }
+          },
+          "educationHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Education"
+            }
           }
         },
         "required": [
           "certifications",
-          "education",
-          "experience",
+          "educationHistory",
           "id",
           "languages",
           "name",
@@ -667,6 +751,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "location": {
+            "type": ["string", "null"]
           }
         },
         "required": ["bullets", "company", "title"]

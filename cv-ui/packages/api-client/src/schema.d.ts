@@ -220,7 +220,24 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
-    /** @description What the candidate tells us about themselves. The CV is written only from this. */
+    /** @description A qualification the candidate has, or is studying for. */
+    EducationRequest: {
+      /** @example BSc Computer Science */
+      qualification: string
+      /** @example University of Leeds */
+      institution: string
+      /**
+       * @description A year, or a year and month.
+       * @example 2014-09
+       */
+      startDate?: string | null
+      /** @description A year, or a year and month. Empty while still studying. */
+      endDate?: string | null
+      /** @example First class honours */
+      grade?: string | null
+      details?: string | null
+    }
+    /** @description What the candidate tells us about themselves. The CV is written only from this. It needs a job in workHistory or a summary in experience, and a qualification in educationHistory or education. */
     ProfileRequest: {
       /** @example Casey Candidate */
       name: string
@@ -232,8 +249,10 @@ export interface components {
        *     ]
        */
       skills: string[]
-      experience: string
-      education: string
+      /** @description A summary of their experience. Needed only without a job in workHistory. */
+      experience?: string | null
+      /** @description Education as text. Needed only without a qualification in educationHistory. */
+      education?: string | null
       targetRole?: string | null
       yearsOfExperience?: string | null
       location?: string | null
@@ -247,24 +266,38 @@ export interface components {
       linkedin?: string | null
       portfolio?: string | null
       workHistory: components['schemas']['WorkExperienceRequest'][]
+      educationHistory: components['schemas']['EducationRequest'][]
     }
     /** @description A role the candidate has held. */
     WorkExperienceRequest: {
       company: string
       title: string
-      /** @example 2021-03 */
+      /**
+       * @description A year, or a year and month.
+       * @example 2021-03
+       */
       startDate?: string | null
-      /** @description Empty while the role is current. */
+      /** @description A year, or a year and month. Empty while the role is current. */
       endDate?: string | null
       bullets: string[]
+      /** @example Dublin */
+      location?: string | null
+    }
+    Education: {
+      qualification: string
+      institution: string
+      startDate?: string | null
+      endDate?: string | null
+      grade?: string | null
+      details?: string | null
     }
     ProfileResponse: {
       /** Format: int64 */
       id: number
       name: string
       skills: string[]
-      experience: string
-      education: string
+      experience?: string | null
+      education?: string | null
       targetRole?: string | null
       yearsOfExperience?: string | null
       location?: string | null
@@ -277,6 +310,7 @@ export interface components {
       linkedin?: string | null
       portfolio?: string | null
       workHistory: components['schemas']['WorkExperience'][]
+      educationHistory: components['schemas']['Education'][]
     }
     WorkExperience: {
       company: string
@@ -284,6 +318,7 @@ export interface components {
       startDate?: string | null
       endDate?: string | null
       bullets: string[]
+      location?: string | null
     }
     AnswerRequest: {
       /** Format: int32 */

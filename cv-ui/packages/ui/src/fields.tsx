@@ -135,9 +135,11 @@ export type DateValue = { day: string; month: string; year: string }
 
 type DateFieldProps = Omit<Common, 'label' | 'optional'> & {
   legend: string
-  defaultValue?: DateValue
+  defaultValue?: Partial<DateValue>
   /** `bday` for a date of birth. */
   autoComplete?: 'bday'
+  /** Without the day, for a month and year, eg when a job started. The month is then the first box. */
+  withoutDay?: boolean
 }
 
 const dateParts = [
@@ -146,7 +148,10 @@ const dateParts = [
   { part: 'year', label: 'Year', width: styles.year },
 ] as const
 
-/** The gov.uk date input: separate day, month and year, which is easier to get right than a date picker. */
+/**
+ * The gov.uk date input: separate day, month and year, which is easier to get right than a date picker.
+ * Each box is named for the field and its part, eg `start-month`, so an error links to the first box.
+ */
 export function DateField({
   name,
   legend,
@@ -154,7 +159,9 @@ export function DateField({
   error,
   defaultValue,
   autoComplete,
+  withoutDay,
 }: DateFieldProps) {
+  const parts = withoutDay ? dateParts.slice(1) : dateParts
   return (
     <fieldset
       className={
@@ -167,7 +174,7 @@ export function DateField({
       <legend className={styles.label}>{legend}</legend>
       <HintAndError name={name} hint={hint} error={error} />
       <div className={styles.date}>
-        {dateParts.map(({ part, label, width }) => (
+        {parts.map(({ part, label, width }) => (
           <div key={part}>
             <label htmlFor={`${name}-${part}`} className={styles.dateLabel}>
               {label}
@@ -186,6 +193,35 @@ export function DateField({
         ))}
       </div>
     </fieldset>
+  )
+}
+
+/** One tick box, sent as `yes` when ticked and not at all when not. */
+export function Checkbox({
+  name,
+  label,
+  hint,
+  defaultChecked,
+}: Pick<Common, 'name' | 'label' | 'hint'> & { defaultChecked?: boolean }) {
+  return (
+    <div className={`${styles.field} ${styles.radio}`}>
+      <input
+        id={name}
+        name={name}
+        type="checkbox"
+        value="yes"
+        defaultChecked={defaultChecked}
+        aria-describedby={hint ? hintId(name) : undefined}
+      />
+      <div>
+        <label htmlFor={name}>{label}</label>
+        {hint && (
+          <p id={hintId(name)} className={styles.hint}>
+            {hint}
+          </p>
+        )}
+      </div>
+    </div>
   )
 }
 

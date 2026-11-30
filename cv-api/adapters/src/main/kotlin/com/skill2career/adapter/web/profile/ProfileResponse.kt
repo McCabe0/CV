@@ -1,5 +1,6 @@
 package com.skill2career.adapter.web.profile
 
+import com.skill2career.domain.profile.Education
 import com.skill2career.domain.profile.Profile
 import com.skill2career.domain.profile.WorkExperience
 
@@ -7,8 +8,8 @@ data class ProfileResponse(
     val id: Long,
     val name: String,
     val skills: List<String>,
-    val experience: String,
-    val education: String,
+    val experience: String?,
+    val education: String?,
     val targetRole: String?,
     val yearsOfExperience: String?,
     val location: String?,
@@ -21,6 +22,7 @@ data class ProfileResponse(
     val linkedin: String?,
     val portfolio: String?,
     val workHistory: List<WorkExperience>,
+    val educationHistory: List<Education>,
 ) {
     companion object {
         fun of(profile: Profile): ProfileResponse =
@@ -42,6 +44,7 @@ data class ProfileResponse(
                 linkedin = profile.contact.linkedin,
                 portfolio = profile.contact.portfolio,
                 workHistory = profile.workHistory,
+                educationHistory = profile.educationHistory,
             )
     }
 }
