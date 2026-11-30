@@ -58,7 +58,17 @@ does not fit the schema is a failure, retried once, not a guess.
 Two adapters, chosen by `llm.provider=gemini|claude`. One contract test suite runs against both, each
 against wiremock playing that provider's api, so changing provider is a tested change of setting.
 The interviewer, writer and critic can each use a different provider or model
-(`llm.writer.provider`, ...), so a cheaper model can critique a stronger one's work, if wanted.
+(`llm.writer.provider`, `llm.critic.model`, ...), so a cheaper model can critique a stronger one's work,
+if wanted. Blank, an agent takes `llm.provider` and `llm.model`; on a provider of its own, it takes that
+provider's default model, never `llm.model`. Agents on the same provider and model share one client.
+
+### decision: a quicker model for the critic and interviewer (2026-11-30)
+A CV is up to 7 calls one after another, each needing the one before, so a second api does not run
+them at once: the time goes down only if the calls are quicker. The writer's draft is what the
+candidate gets, so it stays on the stronger model; the critic (3 of the 7 calls) and the interviewer
+move to `gemini-flash-lite-latest` in `.env.example`, which answers sooner. One `GEMINI_API_KEY` covers
+both. The risk is a weaker critic approving more, or flagging less; the round limit and the rubric are
+unchanged, so it is a setting to change back if reviews get worse.
 
 ## decision: a CV for one job (slice 5)
 A CV request can name a listed job (`jobId`); without one it is a general CV, aimed at the profile's

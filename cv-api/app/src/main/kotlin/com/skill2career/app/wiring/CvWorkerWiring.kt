@@ -6,7 +6,7 @@ import com.skill2career.adapter.agents.LlmCritic
 import com.skill2career.adapter.agents.LlmFitExplainer
 import com.skill2career.adapter.agents.LlmInterviewer
 import com.skill2career.adapter.agents.LlmWriter
-import com.skill2career.adapter.llm.LlmClient
+import com.skill2career.adapter.llm.AgentLlms
 import com.skill2career.adapter.llm.LlmClients
 import com.skill2career.adapter.llm.LlmProperties
 import com.skill2career.adapter.messaging.CvWorkListener
@@ -34,32 +34,29 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Import
 
-/**
- * The cv-worker: the three CV agents, and the fit summary, on the LLM `llm.provider` names, fed from
- * kafka. See decisions/agents.md.
- */
+
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnRole(AppRole.CV_WORKER)
 @EnableConfigurationProperties(LlmProperties::class)
 @Import(CvWorkListener::class, FitWorkListener::class)
 class CvWorkerWiring {
     @Bean
-    fun llm(properties: LlmProperties): LlmClient = LlmClients.create(properties)
+    fun llms(properties: LlmProperties): AgentLlms = LlmClients.forAgents(properties)
 
     @Bean
-    fun interviewer(llm: LlmClient): Interviewer = LlmInterviewer(llm)
+    fun interviewer(llms: AgentLlms): Interviewer = LlmInterviewer(llms.interviewer)
 
     @Bean
     fun writer(
-        llm: LlmClient,
+        llms: AgentLlms,
         guide: CvGuide,
-    ): Writer = LlmWriter(llm, guide)
+    ): Writer = LlmWriter(llms.writer, guide)
 
     @Bean
     fun critic(
-        llm: LlmClient,
+        llms: AgentLlms,
         guide: CvGuide,
-    ): Critic = LlmCritic(llm, guide)
+    ): Critic = LlmCritic(llms.critic, guide)
 
     /** The CV guide and examples, read once, from cv-guide/ in the image. */
     @Bean
@@ -98,7 +95,7 @@ class CvWorkerWiring {
     ): ListedJobs = ListedJobs(jobs, companies)
 
     @Bean
-    fun fitExplainer(llm: LlmClient): FitExplainer = LlmFitExplainer(llm)
+    fun fitExplainer(llms: AgentLlms): FitExplainer = LlmFitExplainer(llms.default)
 
     @Bean
     fun writeFitSummary(

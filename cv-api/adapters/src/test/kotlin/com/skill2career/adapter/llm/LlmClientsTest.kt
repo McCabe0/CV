@@ -69,6 +69,74 @@ class LlmClientsTest {
     }
 
     @Test
+    fun `an agent's own model wins over the one for all`() {
+        val properties =
+            LlmProperties(
+                model = "gemini-flash-latest",
+                gemini = LlmProperties.Provider(apiKey = "key"),
+                critic = LlmProperties.Agent(model = "gemini-flash-lite-latest"),
+            )
+
+        assertThat(LlmClients.geminiSettings(properties, properties.critic).model).isEqualTo("gemini-flash-lite-latest")
+        assertThat(LlmClients.geminiSettings(properties, properties.writer).model).isEqualTo("gemini-flash-latest")
+    }
+
+    @Test
+    fun `a blank agent model, as an unset environment variable gives, is the one for all`() {
+        val properties =
+            LlmProperties(
+                model = "gemini-other",
+                gemini = LlmProperties.Provider(apiKey = "key"),
+                critic = LlmProperties.Agent(model = " "),
+            )
+
+        assertThat(LlmClients.geminiSettings(properties, properties.critic).model).isEqualTo("gemini-other")
+    }
+
+    @Test
+    fun `an agent on another provider takes that provider's default model, never the one for all`() {
+        val properties =
+            LlmProperties(
+                model = "gemini-other",
+                gemini = LlmProperties.Provider(apiKey = "key"),
+                claude = LlmProperties.Provider(apiKey = "key"),
+                critic = LlmProperties.Agent(provider = LlmProperties.Name.CLAUDE),
+            )
+
+        val llms = LlmClients.forAgents(properties)
+
+        assertThat(llms.critic).isInstanceOf(ClaudeClient::class.java)
+        assertThat(llms.writer).isInstanceOf(GeminiClient::class.java)
+        assertThat(LlmClients.claudeSettings(properties, properties.critic).model).isEqualTo("claude-opus-5-5")
+    }
+
+    @Test
+    fun `agents on the same provider and model share a client`() {
+        val properties =
+            LlmProperties(
+                gemini = LlmProperties.Provider(apiKey = "key"),
+                interviewer = LlmProperties.Agent(model = "gemini-flash-lite-latest"),
+                critic = LlmProperties.Agent(model = "gemini-flash-lite-latest"),
+            )
+
+        val llms = LlmClients.forAgents(properties)
+
+        assertThat(llms.interviewer).isSameAs(llms.critic)
+        assertThat(llms.writer).isSameAs(llms.default).isNotSameAs(llms.critic)
+    }
+
+    @Test
+    fun `fails at the start without the key of a provider only one agent uses`() {
+        val properties =
+            LlmProperties(
+                gemini = LlmProperties.Provider(apiKey = "key"),
+                critic = LlmProperties.Agent(provider = LlmProperties.Name.CLAUDE),
+            )
+
+        assertThatThrownBy { LlmClients.forAgents(properties) }.hasMessageContaining("ANTHROPIC_API_KEY")
+    }
+
+    @Test
     fun `a blank key is no key`() {
         assertThatThrownBy { LlmClients.create(LlmProperties(gemini = LlmProperties.Provider(apiKey = " "))) }
             .hasMessageContaining("GEMINI_API_KEY")
