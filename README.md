@@ -135,6 +135,8 @@ Copy `.env.example` to `.env`. Git ignores it, so never commit a real key.
 |---|---|
 | `LLM_PROVIDER` | `gemini` (the default) or `claude` |
 | `LLM_MODEL` | blank for the provider's default (`gemini-flash-latest`, or `claude-opus-5-5`) |
+| `LLM_INTERVIEWER_MODEL`, `LLM_WRITER_MODEL`, `LLM_CRITIC_MODEL` | one agent's own model; blank for `LLM_MODEL`. `.env.example` puts the critic and interviewer on `gemini-flash-lite-latest`, so a CV is written sooner |
+| `LLM_INTERVIEWER_PROVIDER`, `LLM_WRITER_PROVIDER`, `LLM_CRITIC_PROVIDER` | one agent's own provider; blank for `LLM_PROVIDER` |
 | `GEMINI_API_KEY` | needed for `gemini`. The cv-worker does not start without it |
 | `ANTHROPIC_API_KEY` | needed for `claude`, paid per token |
 

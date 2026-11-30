@@ -9,8 +9,9 @@ server:
 app:
   roles: ${APP_ROLES:api}
 
-# The LLM behind the cv-worker's agents: one provider and one model for all three. See decisions/agents.md.
-# The worker fails at its start without the provider's key.
+# The LLM behind the cv-worker's agents: one provider and model for all, unless an agent names its own, eg
+# a quicker model for the critic and interviewer. Blank: the ones for all. See decisions/agents.md.
+# The worker fails at its start without the key of each provider an agent uses.
 llm:
   provider: ${LLM_PROVIDER:gemini}
   model: ${LLM_MODEL:}
@@ -18,6 +19,15 @@ llm:
     api-key: ${GEMINI_API_KEY:}
   claude:
     api-key: ${ANTHROPIC_API_KEY:}
+  interviewer:
+    provider: ${LLM_INTERVIEWER_PROVIDER:}
+    model: ${LLM_INTERVIEWER_MODEL:}
+  writer:
+    provider: ${LLM_WRITER_PROVIDER:}
+    model: ${LLM_WRITER_MODEL:}
+  critic:
+    provider: ${LLM_CRITIC_PROVIDER:}
+    model: ${LLM_CRITIC_MODEL:}
 
 # A queued request the LLM could not do is tried this many times in all, this far apart, then parked on
 # cv.requested.dlq. See decisions/messaging.md.
