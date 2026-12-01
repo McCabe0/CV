@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
-import { AnswerForm, StartCvForm } from './forms'
+import { AnswerForm, DeleteCvForm, StartCvForm } from './forms'
 
 describe('StartCvForm', () => {
   it('asks for a CV', async () => {
@@ -133,5 +133,25 @@ describe('AnswerForm', () => {
     const { container } = render(<AnswerForm questions={questions} action={jest.fn()} />)
 
     expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('DeleteCvForm', () => {
+  it('deletes the CV it names', async () => {
+    const action = jest.fn(async () => ({}))
+    render(<DeleteCvForm action={action} title="Backend Engineer at Monzo" />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Backend Engineer at Monzo' }))
+
+    expect(action).toHaveBeenCalled()
+  })
+
+  it('says why the CV could not be deleted', async () => {
+    const action = jest.fn(async () => ({ error: 'This CV is still being written.' }))
+    render(<DeleteCvForm action={action} title="General CV" />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete General CV' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('This CV is still being written.')
   })
 })

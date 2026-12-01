@@ -14,6 +14,25 @@ import kotlin.test.Test
 
 class CvRequestTest {
     @Test
+    fun `is finished once completed or failed, and not while it is still being worked on`() {
+        val completed = writing().withRound(Round(1, cv(), review())).completed()
+        val failed = writing().failed("The writer failed: not json")
+
+        assertThat(completed.finished).isTrue()
+        assertThat(failed.finished).isTrue()
+        assertThat(CvRequest.requested(OWNER).finished).isFalse()
+        assertThat(awaitingAnswers().finished).isFalse()
+        assertThat(writing().finished).isFalse()
+    }
+
+    @Test
+    fun `is finished by its status alone, however it was made, as when it is read back from storage`() {
+        assertThat(CvRequest(ownerId = OWNER, status = CvStatus.COMPLETED).finished).isTrue()
+        assertThat(CvRequest(ownerId = OWNER, status = CvStatus.FAILED).finished).isTrue()
+        assertThat(CvRequest(ownerId = OWNER, status = CvStatus.WRITING).finished).isFalse()
+    }
+
+    @Test
     fun `a CV for one job keeps which job, through every step`() {
         val request = CvRequest.requested(OWNER, jobId = 42).asked(emptyList())
 

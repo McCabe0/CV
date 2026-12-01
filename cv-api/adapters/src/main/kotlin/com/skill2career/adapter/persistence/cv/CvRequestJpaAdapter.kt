@@ -8,6 +8,7 @@ import com.skill2career.adapter.persistence.CvConverter
 import com.skill2career.adapter.persistence.QuestionsConverter
 import com.skill2career.adapter.persistence.RoundsConverter
 import com.skill2career.application.cv.CvRequestStore
+import com.skill2career.application.cv.CvRequestSummary
 import com.skill2career.domain.cv.Answer
 import com.skill2career.domain.cv.Cv
 import com.skill2career.domain.cv.CvRequest
@@ -26,7 +27,10 @@ import jakarta.persistence.Id
 import jakarta.persistence.PrePersist
 import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -94,12 +98,21 @@ class CvRequestEntity(
     }
 }
 
-interface CvRequestJpaRepo : JpaRepository<CvRequestEntity, Long>
+interface CvRequestJpaRepo : JpaRepository<CvRequestEntity, Long> {
+    @Query(
+        """
+        select new com.skill2career.application.cv.CvRequestSummary(r.id, r.status, r.jobId, r.createdAt)
+        from CvRequestEntity r
+        where r.ownerId = :ownerId
+        order by r.createdAt desc, r.id desc
+        """,
+    )
+    fun summariesFor(
+        ownerId: String,
+        page: Pageable,
+    ): List<CvRequestSummary>
+}
 
-/**
- * The [CvRequestStore] port, on postgres. In the same transaction as each save, the outbox gets the save
- * as progress (any change to a request is progress a candidate may be watching), and the work, if queued.
- */
 @Repository
 @Transactional
 class CvRequestJpaAdapter(
@@ -120,4 +133,12 @@ class CvRequestJpaAdapter(
 
     @Transactional(readOnly = true)
     override fun find(id: Long): CvRequest? = repo.findById(id).map { it.toDomain() }.orElse(null)
+
+    override fun delete(id: Long) = repo.deleteById(id)
+
+    @Transactional(readOnly = true)
+    override fun summariesFor(
+        ownerId: OwnerId,
+        limit: Int,
+    ): List<CvRequestSummary> = repo.summariesFor(ownerId.value, PageRequest.of(0, limit))
 }

@@ -1,4 +1,13 @@
-import { answerErrors, isFinished, readAnswers, statusLine } from './cvRequest'
+import {
+  answerErrors,
+  cvTitle,
+  isFinished,
+  madeOn,
+  readAnswers,
+  statusLabel,
+  statusLine,
+  type CvSummary,
+} from './cvRequest'
 import { cvRequest, round } from './fixtures'
 
 describe('statusLine', () => {
@@ -67,5 +76,44 @@ describe('answerErrors', () => {
     data.set('answer-1', `  ${'a'.repeat(2000)}  `)
 
     expect(answerErrors(data, questions)).toEqual({})
+  })
+})
+
+const summary = (overrides: Partial<CvSummary> = {}): CvSummary => ({
+  id: 7,
+  status: 'COMPLETED',
+  createdAt: '2026-11-30T09:15:00Z',
+  ...overrides,
+})
+
+describe('cvTitle', () => {
+  it('names a CV by the job it is aimed at', () => {
+    expect(cvTitle(summary({ job: { id: 42, title: 'Backend Engineer', company: 'Monzo' } }))).toBe(
+      'Backend Engineer at Monzo',
+    )
+  })
+
+  it('calls one aimed at no job a general CV', () => {
+    expect(cvTitle(summary())).toBe('General CV')
+  })
+})
+
+describe('statusLabel', () => {
+  it.each([
+    ['REQUESTED', 'Starting'],
+    ['AWAITING_ANSWERS', 'Questions for you'],
+    ['WRITING', 'Being written'],
+    ['COMPLETED', 'Ready'],
+    ['FAILED', 'Failed'],
+  ] as const)('says %s as %s', (status, label) => {
+    expect(statusLabel(status)).toBe(label)
+  })
+})
+
+describe('madeOn', () => {
+  it('gives the day, in UK time', () => {
+    expect(madeOn('2026-11-30T09:15:00Z')).toBe('30 November 2026')
+    // Just after midnight in summer, UK time, is still the evening before in UTC.
+    expect(madeOn('2026-06-30T23:30:00Z')).toBe('1 July 2026')
   })
 })

@@ -13,7 +13,9 @@ import com.skill2career.app.role.AppRole
 import com.skill2career.app.role.ConditionalOnRole
 import com.skill2career.application.cv.AnswerQuestions
 import com.skill2career.application.cv.CvRequestStore
+import com.skill2career.application.cv.DeleteCvRequest
 import com.skill2career.application.cv.FindCvRequest
+import com.skill2career.application.cv.ListCvRequests
 import com.skill2career.application.cv.RequestCv
 import com.skill2career.application.job.CrawlNow
 import com.skill2career.application.job.CrawlQueue
@@ -24,6 +26,7 @@ import com.skill2career.application.job.JobIndex
 import com.skill2career.application.job.JobSource
 import com.skill2career.application.job.JobStore
 import com.skill2career.application.job.ListCompanies
+import com.skill2career.application.job.ListedJobs
 import com.skill2career.application.job.MatchJobs
 import com.skill2career.application.job.RequestFitSummary
 import com.skill2career.application.job.SearchJobs
@@ -99,6 +102,16 @@ class ApiWiring {
 
     @Bean
     fun findCvRequest(requests: CvRequestStore): FindCvRequest = FindCvRequest(requests)
+
+    @Bean
+    fun listCvRequests(
+        requests: CvRequestStore,
+        jobs: JobStore,
+        companies: TrackedCompanyStore,
+    ): ListCvRequests = ListCvRequests(requests, ListedJobs(jobs, companies))
+
+    @Bean
+    fun deleteCvRequest(requests: CvRequestStore): DeleteCvRequest = DeleteCvRequest(requests)
 
     @Bean
     fun answerQuestions(

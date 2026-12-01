@@ -2,19 +2,15 @@ package com.skill2career.application.cv
 
 import com.skill2career.application.job.JobNotFound
 import com.skill2career.application.job.JobStore
+import com.skill2career.application.job.ListedJobs
 import com.skill2career.application.profile.ProfileNotFound
 import com.skill2career.application.profile.ProfileStore
 import com.skill2career.domain.cv.Answer
 import com.skill2career.domain.cv.CvRequest
 import com.skill2career.domain.job.Job
+import com.skill2career.domain.job.ListedJob
 import com.skill2career.domain.profile.OwnerId
 
-// What the candidate does, through the api.
-
-/**
- * Starts a CV: a general one, aimed at the profile's target role, or one aimed at a listed job. The
- * candidate needs a profile first, as the CV is written only from it.
- */
 class RequestCv(
     private val profiles: ProfileStore,
     private val requests: CvRequestStore,
@@ -39,11 +35,35 @@ class FindCvRequest(
     ): CvRequest = requests.findOwned(ownerId, id)
 }
 
-/**
- * The candidate's answers to the interviewer. Any left out are skipped. Those given are saved to the
- * profile too, so a later CV uses them. The profile is saved first: should saving the request then fail,
- * answering again saves the same facts once more, which changes nothing.
- */
+class DeleteCvRequest(
+    private val requests: CvRequestStore,
+) {
+    fun delete(
+        ownerId: OwnerId,
+        id: Long,
+    ) {
+        val request = requests.findOwned(ownerId, id)
+        check(request.finished) { throw CvRequestNotFinished(id) }
+        requests.delete(id)
+    }
+}
+
+data class CvListing(
+    val summary: CvRequestSummary,
+    val job: ListedJob?,
+)
+
+class ListCvRequests(
+    private val requests: CvRequestStore,
+    private val jobs: ListedJobs,
+) {
+    fun list(ownerId: OwnerId): List<CvListing> = requests.summariesFor(ownerId, LIMIT).map { CvListing(it, it.jobId?.let(jobs::find)) }
+
+    companion object {
+        const val LIMIT = 50
+    }
+}
+
 class AnswerQuestions(
     private val requests: CvRequestStore,
     private val profiles: ProfileStore,

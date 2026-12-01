@@ -8,3 +8,14 @@
   border-left: 4px solid var(--color-error);
   background: var(--color-surface);
 }
+
+.delete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.delete .problem {
+  margin: 0;
+}

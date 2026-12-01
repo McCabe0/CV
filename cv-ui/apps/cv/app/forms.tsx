@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { CharacterCount, ErrorSummary, useErrorTitle, useFormAction, type FormError } from '@cv/ui'
-import type { AnswerState, StartState } from './actions'
+import type { AnswerState, DeleteState, StartState } from './actions'
 import { ANSWER_MAX_LENGTH, answerField, type Question } from './cvRequest'
 import styles from './forms.module.css'
 
@@ -77,6 +77,30 @@ export function AnswerForm({ questions, action, initialState = {} }: AnswerProps
       <button type="submit" disabled={pending}>
         Send answers
       </button>
+    </form>
+  )
+}
+
+type DeleteProps = {
+  action: (state: DeleteState, data: FormData) => Promise<DeleteState>
+  /** The CV's name, so each delete button says which CV it deletes. */
+  title: string
+}
+
+/** Deletes one finished CV. A form, so it works without javascript. */
+export function DeleteCvForm({ action, title }: DeleteProps) {
+  const [state, formAction, pending] = useActionState(action, {})
+
+  return (
+    <form action={formAction} className={styles.delete}>
+      <button type="submit" className="button-secondary" disabled={pending}>
+        Delete<span className="visually-hidden"> {title}</span>
+      </button>
+      {state.error && (
+        <p role="alert" className={styles.problem}>
+          {state.error}
+        </p>
+      )}
     </form>
   )
 }

@@ -14,9 +14,11 @@ data class CvRequest(
     val rounds: List<Round> = emptyList(),
     val cv: Cv? = null,
     val failure: String? = null,
-    /** The job this CV is aimed at; null for a general CV, aimed at the profile's target role. */
     val jobId: Long? = null,
 ) {
+    val finished: Boolean
+        get() = status == CvStatus.COMPLETED || status == CvStatus.FAILED
+
     /** The interviewer asked these. None means the profile already says enough. */
     fun asked(questions: List<Question>): CvRequest {
         check(status == CvStatus.REQUESTED) { "only a new request is interviewed, this one is $status" }
@@ -46,7 +48,6 @@ data class CvRequest(
             .filterNot { it.skipped }
             .map { answer -> Fact(questions.first { it.id == answer.questionId }.text, answer.text!!) }
 
-    /** Until the critic approves a draft, or the rounds run out. */
     val needsAnotherRound: Boolean
         get() = rounds.isEmpty() || (!rounds.last().review.approved && rounds.size < MAX_ROUNDS)
 
@@ -57,7 +58,6 @@ data class CvRequest(
         return copy(rounds = rounds + round)
     }
 
-    /** Finished, with the approved draft, or else the best scoring one. */
     fun completed(): CvRequest {
         check(status == CvStatus.WRITING && !needsAnotherRound) { "the writing is not finished" }
         return copy(status = CvStatus.COMPLETED, cv = best().draft)

@@ -19,10 +19,13 @@ import com.skill2career.domain.cv.IssueKind
 import com.skill2career.domain.cv.Round
 import com.skill2career.domain.job.JobFixtures.job
 import com.skill2career.domain.job.JobFixtures.posting
+import com.skill2career.domain.profile.OwnerId
 import com.skill2career.domain.profile.ProfileFixtures.OWNER
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Import
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import kotlin.test.Test
 
 @Import(CvRequestJpaAdapter::class, JobJpaAdapter::class, TrackedCompanyJpaAdapter::class)
@@ -126,5 +129,65 @@ class CvRequestJpaAdapterTest : PostgresTest() {
     @Test
     fun `finds nothing for an id it does not have`() {
         assertThat(adapter.find(999_999)).isNull()
+    }
+
+    @Test
+    fun `sums up an owner's requests, newest first, with their status and when each was made`() {
+        val before = Instant.now().truncatedTo(ChronoUnit.MILLIS)
+        val older = adapter.save(CvRequest.requested(OWNER).failed("The writer failed"))
+        val newer = adapter.save(CvRequest.requested(OWNER))
+
+        val summaries = adapter.summariesFor(OWNER, limit = 50)
+
+        assertThat(summaries.map { it.id }).containsExactly(newer.id, older.id)
+        assertThat(summaries.map { it.status }).containsExactly(CvStatus.REQUESTED, CvStatus.FAILED)
+        assertThat(summaries).allSatisfy { assertThat(it.createdAt).isAfterOrEqualTo(before) }
+    }
+
+    @Test
+    fun `sums up which job each request is aimed at`() {
+        val monzo = companies.all().single { it.name == "Monzo" }
+        jobs.saveAll(listOf(job(company = monzo, posting = posting("summary-1"))))
+        val jobId = jobs.forCompany(monzo.id!!).single().id!!
+        adapter.save(CvRequest.requested(OWNER))
+        adapter.save(CvRequest.requested(OWNER, jobId))
+
+        assertThat(adapter.summariesFor(OWNER, limit = 50).map { it.jobId }).containsExactly(jobId, null)
+    }
+
+    @Test
+    fun `sums up only the owner's requests`() {
+        adapter.save(CvRequest.requested(OwnerId("someone-else")))
+        val mine = adapter.save(CvRequest.requested(OWNER))
+
+        assertThat(adapter.summariesFor(OWNER, limit = 50).map { it.id }).containsExactly(mine.id)
+    }
+
+    @Test
+    fun `sums up no more than the limit, the newest`() {
+        val saved = (1..3).map { adapter.save(CvRequest.requested(OWNER)) }
+
+        assertThat(adapter.summariesFor(OWNER, limit = 2).map { it.id }).containsExactly(saved[2].id, saved[1].id)
+    }
+
+    @Test
+    fun `keeps when a request was made as it moves on`() {
+        val requested = adapter.save(CvRequest.requested(OWNER))
+        val madeAt = adapter.summariesFor(OWNER, limit = 1).single().createdAt
+
+        adapter.save(requested.asked(listOf(question(1))))
+
+        assertThat(adapter.summariesFor(OWNER, limit = 1).single().createdAt).isEqualTo(madeAt)
+    }
+
+    @Test
+    fun `deletes a request for good, and only that one`() {
+        val kept = adapter.save(CvRequest.requested(OWNER).failed("kept"))
+        val gone = adapter.save(CvRequest.requested(OWNER).failed("gone"))
+
+        adapter.delete(gone.id!!)
+
+        assertThat(adapter.find(gone.id!!)).isNull()
+        assertThat(adapter.find(kept.id!!)).isNotNull()
     }
 }
