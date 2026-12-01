@@ -1,6 +1,6 @@
 import { apiClient } from '@cv/api-client'
 import { redirectInZone, requireSession } from '@cv/auth/server'
-import { answerQuestions, startCv } from './actions'
+import { answerQuestions, deleteCv, startCv } from './actions'
 
 jest.mock('@cv/auth/server', () => ({
   requireSession: jest.fn(),
@@ -12,6 +12,7 @@ jest.mock('@cv/api-client', () => ({ apiClient: jest.fn() }))
 
 const POST = jest.fn()
 const PUT = jest.fn()
+const DELETE = jest.fn()
 const SORRY = 'Sorry, something went wrong. Try again later.'
 
 beforeEach(() => {
@@ -21,7 +22,9 @@ beforeEach(() => {
     refreshToken: 'refresh',
     expiresAt: 0,
   })
-  jest.mocked(apiClient).mockReturnValue({ POST, PUT } as unknown as ReturnType<typeof apiClient>)
+  jest
+    .mocked(apiClient)
+    .mockReturnValue({ POST, PUT, DELETE } as unknown as ReturnType<typeof apiClient>)
 })
 
 describe('startCv', () => {
@@ -150,5 +153,40 @@ describe('answerQuestions', () => {
     expect((await answerQuestions(7, questions, {}, answered())).error).toBe(
       'Some answers were not accepted. Check them and try again.',
     )
+  })
+})
+
+describe('deleteCv', () => {
+  it('deletes the CV as the signed in candidate, then shows the list without it', async () => {
+    DELETE.mockResolvedValue({ response: { status: 204, ok: true } })
+
+    await expect(deleteCv(7, {}, new FormData())).rejects.toThrow('NEXT_REDIRECT')
+
+    expect(apiClient).toHaveBeenCalledWith('access')
+    expect(DELETE).toHaveBeenCalledWith('/cv-requests/{id}', { params: { path: { id: 7 } } })
+    expect(redirectInZone).toHaveBeenCalledWith('/cv', '/?deleted=1')
+  })
+
+  it('takes a CV already gone as deleted', async () => {
+    DELETE.mockResolvedValue({ response: { status: 404, ok: false } })
+
+    await expect(deleteCv(7, {}, new FormData())).rejects.toThrow('NEXT_REDIRECT')
+  })
+
+  it('says to wait while the CV is still being written', async () => {
+    DELETE.mockResolvedValue({ response: { status: 409, ok: false } })
+
+    expect(await deleteCv(7, {}, new FormData())).toEqual({
+      error: 'This CV is still being written. Delete it once it has finished.',
+    })
+    expect(redirectInZone).not.toHaveBeenCalled()
+  })
+
+  it('says sorry when the api fails or cannot be reached', async () => {
+    DELETE.mockResolvedValue({ response: { status: 500, ok: false } })
+    expect(await deleteCv(7, {}, new FormData())).toEqual({ error: SORRY })
+
+    DELETE.mockRejectedValue(new TypeError('fetch failed'))
+    expect(await deleteCv(7, {}, new FormData())).toEqual({ error: SORRY })
   })
 })

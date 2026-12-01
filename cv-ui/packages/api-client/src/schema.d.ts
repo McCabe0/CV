@@ -79,7 +79,11 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    get?: never
+    /**
+     * Your CVs
+     * @description Newest first, at most 50. Read each CV at its own request.
+     */
+    get: operations['list']
     put?: never
     /**
      * Ask for a CV
@@ -103,7 +107,7 @@ export interface paths {
      * Every company, with its live jobs and last crawl
      * @description Tracked companies first.
      */
-    get: operations['list']
+    get: operations['list_1']
     put?: never
     /**
      * Track a company's job board
@@ -190,7 +194,11 @@ export interface paths {
     get: operations['find_2']
     put?: never
     post?: never
-    delete?: never
+    /**
+     * Delete a CV
+     * @description For good. 409 while it is still being written.
+     */
+    delete: operations['delete']
     options?: never
     head?: never
     patch?: never
@@ -486,6 +494,23 @@ export interface components {
       /** Format: int32 */
       totalPages: number
     }
+    CvJobResponse: {
+      /** Format: int64 */
+      id: number
+      title: string
+      company: string
+    }
+    /** @description One of your CV requests, in a list. The CV itself is read from the request. */
+    CvSummaryResponse: {
+      /** Format: int64 */
+      id: number
+      /** @enum {string} */
+      status: 'REQUESTED' | 'AWAITING_ANSWERS' | 'WRITING' | 'COMPLETED' | 'FAILED'
+      /** Format: date-time */
+      createdAt: string
+      /** @description The job it is aimed at; none for a general CV, or a job we no longer have. */
+      job?: components['schemas']['CvJobResponse'] | null
+    }
     SseEmitter: {
       /** Format: int64 */
       timeout?: number
@@ -613,6 +638,26 @@ export interface operations {
       }
     }
   }
+  list: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CvSummaryResponse'][]
+        }
+      }
+    }
+  }
   request_1: {
     parameters: {
       query?: never
@@ -637,7 +682,7 @@ export interface operations {
       }
     }
   }
-  list: {
+  list_1: {
     parameters: {
       query?: never
       header?: never
@@ -776,6 +821,26 @@ export interface operations {
         content: {
           'application/json': components['schemas']['CvRequestResponse']
         }
+      }
+    }
+  }
+  delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

@@ -82,3 +82,29 @@ export async function answerQuestions(
   }
   return redirectInZone(BASE_PATH, `/requests/${id}`)
 }
+
+const STILL_WRITING = 'This CV is still being written. Delete it once it has finished.'
+
+export type DeleteState = { error?: string }
+
+/**
+ * Deletes a finished CV for good, then shows the list without it. Bound to its CV on the page. One
+ * already gone, eg deleted in another tab, is as good as deleted.
+ */
+export async function deleteCv(
+  id: number,
+  _previous: DeleteState,
+  _data: FormData,
+): Promise<DeleteState> {
+  const { accessToken } = await requireSession(BASE_PATH)
+  try {
+    const { response } = await apiClient(accessToken).DELETE('/cv-requests/{id}', {
+      params: { path: { id } },
+    })
+    if (response.status === 409) return { error: STILL_WRITING }
+    if (!response.ok && response.status !== 404) return { error: SORRY }
+  } catch {
+    return { error: SORRY }
+  }
+  return redirectInZone(BASE_PATH, '/?deleted=1')
+}

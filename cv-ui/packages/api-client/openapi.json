@@ -155,6 +155,27 @@
       }
     },
     "/cv-requests": {
+      "get": {
+        "tags": ["cv"],
+        "summary": "Your CVs",
+        "description": "Newest first, at most 50. Read each CV at its own request.",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CvSummaryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": ["cv"],
         "summary": "Ask for a CV",
@@ -188,7 +209,7 @@
         "tags": ["admin"],
         "summary": "Every company, with its live jobs and last crawl",
         "description": "Tracked companies first.",
-        "operationId": "list",
+        "operationId": "list_1",
         "responses": {
           "200": {
             "description": "OK",
@@ -408,6 +429,28 @@
                 }
               }
             }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["cv"],
+        "summary": "Delete a CV",
+        "description": "For good. 409 while it is still being written.",
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1247,6 +1290,52 @@
           }
         },
         "required": ["jobs", "page", "pageSize", "total", "totalPages"]
+      },
+      "CvJobResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          }
+        },
+        "required": ["company", "id", "title"]
+      },
+      "CvSummaryResponse": {
+        "type": "object",
+        "description": "One of your CV requests, in a list. The CV itself is read from the request.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["REQUESTED", "AWAITING_ANSWERS", "WRITING", "COMPLETED", "FAILED"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "job": {
+            "description": "The job it is aimed at; none for a general CV, or a job we no longer have.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CvJobResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["createdAt", "id", "status"]
       },
       "SseEmitter": {
         "type": "object",

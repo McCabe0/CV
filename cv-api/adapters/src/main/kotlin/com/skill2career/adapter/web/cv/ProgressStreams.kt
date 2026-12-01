@@ -84,8 +84,6 @@ class ProgressStreams internal constructor(
         open.computeIfPresent(id) { _, streams -> streams.apply { remove(stream) }.ifEmpty { null } }
     }
 
-    private val CvRequest.finished get() = status == CvStatus.COMPLETED || status == CvStatus.FAILED
-
     private companion object {
         const val EVENT = "progress"
 

@@ -1,27 +1,41 @@
 package com.skill2career.application.cv
 
 import com.skill2career.domain.cv.CvRequest
+import com.skill2career.domain.cv.CvStatus
 import com.skill2career.domain.profile.OwnerId
+import java.time.Instant
 
-/** Where CV requests are kept, with their rounds. A driven port: an adapter implements it. */
 interface CvRequestStore {
-    /**
-     * Saves the request. With [queueWork], it is also queued for the cv-worker, in the same save: both
-     * happen, or neither, so the worker never misses a request, nor works on one that was not saved.
-     */
     fun save(
         request: CvRequest,
         queueWork: Boolean = false,
     ): CvRequest
 
     fun find(id: Long): CvRequest?
+
+    fun delete(id: Long)
+
+    fun summariesFor(
+        ownerId: OwnerId,
+        limit: Int,
+    ): List<CvRequestSummary>
 }
+
+data class CvRequestSummary(
+    val id: Long,
+    val status: CvStatus,
+    val jobId: Long?,
+    val createdAt: Instant,
+)
 
 class CvRequestNotFound(
     id: Long,
 ) : RuntimeException("no CV request $id")
 
-/** The request, only for its owner. Another's is not found, so its existence is not given away. */
+class CvRequestNotFinished(
+    id: Long,
+) : RuntimeException("CV request $id is not finished yet")
+
 internal fun CvRequestStore.findOwned(
     ownerId: OwnerId,
     id: Long,

@@ -3,9 +3,14 @@ package com.skill2career.adapter.web.cv
 import com.skill2career.adapter.web.ApiExceptionHandler
 import com.skill2career.adapter.web.security.SecurityConfiguration
 import com.skill2career.application.cv.AnswerQuestions
+import com.skill2career.application.cv.CvListing
+import com.skill2career.application.cv.CvRequestNotFinished
 import com.skill2career.application.cv.CvRequestNotFound
 import com.skill2career.application.cv.CvRequestStore
+import com.skill2career.application.cv.CvRequestSummary
+import com.skill2career.application.cv.DeleteCvRequest
 import com.skill2career.application.cv.FindCvRequest
+import com.skill2career.application.cv.ListCvRequests
 import com.skill2career.application.cv.RequestCv
 import com.skill2career.application.job.JobNotFound
 import com.skill2career.application.profile.ProfileNotFound
@@ -16,7 +21,11 @@ import com.skill2career.domain.cv.CvFixtures.question
 import com.skill2career.domain.cv.CvFixtures.review
 import com.skill2career.domain.cv.CvFixtures.writing
 import com.skill2career.domain.cv.CvRequest
+import com.skill2career.domain.cv.CvStatus
 import com.skill2career.domain.cv.Round
+import com.skill2career.domain.job.JobFixtures.job
+import com.skill2career.domain.job.JobFixtures.posting
+import com.skill2career.domain.job.ListedJob
 import com.skill2career.domain.profile.OwnerId
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
@@ -35,6 +44,7 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
@@ -43,6 +53,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.request
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.time.Instant
 import kotlin.test.Test
 
 @WebMvcTest(CvRequestResource::class)
@@ -64,6 +75,12 @@ class CvRequestResourceTest {
 
     @MockitoBean
     lateinit var answerQuestions: AnswerQuestions
+
+    @MockitoBean
+    lateinit var listCvRequests: ListCvRequests
+
+    @MockitoBean
+    lateinit var deleteCvRequest: DeleteCvRequest
 
     @MockitoBean
     lateinit var requests: CvRequestStore
@@ -243,6 +260,75 @@ class CvRequestResourceTest {
             .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_EVENT_STREAM))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("event:progress")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("\"status\":\"COMPLETED\"")))
+    }
+
+    @Test
+    fun `lists the candidate's CVs, newest first, with the job each is aimed at`() {
+        val madeAt = Instant.parse("2026-11-30T09:15:00Z")
+        val job = ListedJob(job(id = 42, posting = posting(title = "Backend Engineer")), "Monzo")
+        whenever(listCvRequests.list(OWNER)) doReturn
+            listOf(
+                CvListing(CvRequestSummary(8, CvStatus.WRITING, 42, madeAt), job),
+                CvListing(CvRequestSummary(7, CvStatus.COMPLETED, null, madeAt.minusSeconds(3600)), null),
+            )
+
+        mockMvc
+            .perform(get("/cv-requests").with(candidate()))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[0].id").value(8))
+            .andExpect(jsonPath("$[0].status").value("WRITING"))
+            .andExpect(jsonPath("$[0].createdAt").value("2026-11-30T09:15:00Z"))
+            .andExpect(jsonPath("$[0].job.id").value(42))
+            .andExpect(jsonPath("$[0].job.title").value("Backend Engineer"))
+            .andExpect(jsonPath("$[0].job.company").value("Monzo"))
+            .andExpect(jsonPath("$[1].id").value(7))
+            .andExpect(jsonPath("$[1].job").doesNotExist())
+            .andExpect(jsonPath("$[1].cv").doesNotExist())
+    }
+
+    @Test
+    fun `lists none for a candidate with no CVs`() {
+        whenever(listCvRequests.list(OWNER)) doReturn emptyList()
+
+        mockMvc
+            .perform(get("/cv-requests").with(candidate()))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(0))
+    }
+
+    @Test
+    fun `deletes a finished CV, with 204`() {
+        mockMvc.perform(delete("/cv-requests/7").with(candidate())).andExpect(status().isNoContent)
+
+        verify(deleteCvRequest).delete(OWNER, 7)
+    }
+
+    @Test
+    fun `will not delete another candidate's CV, nor say it is there`() {
+        whenever(deleteCvRequest.delete(OWNER, 7)) doThrow CvRequestNotFound(7)
+
+        mockMvc.perform(delete("/cv-requests/7").with(candidate())).andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `will not delete a CV still being written, with 409`() {
+        whenever(deleteCvRequest.delete(OWNER, 7)) doThrow CvRequestNotFinished(7)
+
+        mockMvc
+            .perform(delete("/cv-requests/7").with(candidate()))
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.detail").value("CV request is not finished yet."))
+    }
+
+    @Test
+    fun `lists and deletes only for signed in candidates`() {
+        mockMvc.perform(get("/cv-requests")).andExpect(status().isUnauthorized)
+        mockMvc.perform(get("/cv-requests").with(jwt().jwt { it.subject(SUB) })).andExpect(status().isForbidden)
+        mockMvc.perform(delete("/cv-requests/7")).andExpect(status().isUnauthorized)
+        mockMvc.perform(delete("/cv-requests/7").with(jwt().jwt { it.subject(SUB) })).andExpect(status().isForbidden)
+
+        verifyNoInteractions(listCvRequests, deleteCvRequest)
     }
 
     @Test

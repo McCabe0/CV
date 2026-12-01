@@ -1,5 +1,6 @@
 package com.skill2career.adapter.web.cv
 
+import com.skill2career.application.cv.CvListing
 import com.skill2career.domain.cv.Answer
 import com.skill2career.domain.cv.Cv
 import com.skill2career.domain.cv.CvRequest
@@ -9,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.Size
+import java.time.Instant
 
 data class QuestionResponse(
     val id: Int,
@@ -61,6 +63,31 @@ data class CvRequestResponse(
             )
     }
 }
+
+@Schema(description = "One of your CV requests, in a list. The CV itself is read from the request.")
+data class CvSummaryResponse(
+    val id: Long,
+    val status: CvStatus,
+    val createdAt: Instant,
+    @field:Schema(description = "The job it is aimed at; none for a general CV, or a job we no longer have.")
+    val job: CvJobResponse?,
+) {
+    companion object {
+        fun of(listing: CvListing) =
+            CvSummaryResponse(
+                id = listing.summary.id,
+                status = listing.summary.status,
+                createdAt = listing.summary.createdAt,
+                job = listing.job?.let { CvJobResponse(it.job.id!!, it.job.posting.title, it.company) },
+            )
+    }
+}
+
+data class CvJobResponse(
+    val id: Long,
+    val title: String,
+    val company: String,
+)
 
 @Schema(description = "What to aim the CV at. No body, or no jobId, for a general CV.")
 data class CvRequestBody(

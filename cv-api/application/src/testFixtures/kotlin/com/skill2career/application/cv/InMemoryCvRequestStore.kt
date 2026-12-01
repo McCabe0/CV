@@ -1,14 +1,17 @@
 package com.skill2career.application.cv
 
 import com.skill2career.domain.cv.CvRequest
+import com.skill2career.domain.profile.OwnerId
+import java.time.Duration
+import java.time.Instant
 
-/** A hand written fake of the port, for any module's tests. It keeps every save, to check progress. */
+/** Each new request is made a minute after the last, so the newest is always clear. */
 class InMemoryCvRequestStore : CvRequestStore {
     private val requests = mutableMapOf<Long, CvRequest>()
+    private val createdAt = mutableMapOf<Long, Instant>()
     private var nextId = 1L
     val saves = mutableListOf<CvRequest>()
 
-    /** The ids of the requests queued for the cv-worker, in order. */
     val queued = mutableListOf<Long>()
 
     override fun save(
@@ -16,6 +19,7 @@ class InMemoryCvRequestStore : CvRequestStore {
         queueWork: Boolean,
     ): CvRequest {
         val saved = if (request.id == null) request.copy(id = nextId++) else request
+        createdAt.getOrPut(saved.id!!) { FIRST_CREATED.plus(Duration.ofMinutes(createdAt.size.toLong())) }
         requests[saved.id!!] = saved
         saves += saved
         if (queueWork) queued.add(saved.id!!)
@@ -23,4 +27,22 @@ class InMemoryCvRequestStore : CvRequestStore {
     }
 
     override fun find(id: Long): CvRequest? = requests[id]
+
+    override fun delete(id: Long) {
+        requests.remove(id)
+    }
+
+    override fun summariesFor(
+        ownerId: OwnerId,
+        limit: Int,
+    ): List<CvRequestSummary> =
+        requests.values
+            .filter { it.ownerId == ownerId }
+            .map { CvRequestSummary(id = it.id!!, status = it.status, jobId = it.jobId, createdAt = createdAt.getValue(it.id!!)) }
+            .sortedByDescending { it.createdAt }
+            .take(limit)
+
+    companion object {
+        val FIRST_CREATED: Instant = Instant.parse("2026-11-01T09:00:00Z")
+    }
 }

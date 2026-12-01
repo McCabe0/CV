@@ -1,6 +1,7 @@
 package com.skill2career.adapter.web
 
 import com.skill2career.adapter.jobboard.JobBoardUnavailable
+import com.skill2career.application.cv.CvRequestNotFinished
 import com.skill2career.application.cv.CvRequestNotFound
 import com.skill2career.application.job.CompanyAlreadyTracked
 import com.skill2career.application.job.CompanyNotTracked
@@ -45,8 +46,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     fun noSource(): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, "Boards of this kind cannot be read.")
 
-    /** The board is there, but did not answer properly just now: the admin can try again. */
     @ExceptionHandler(JobBoardUnavailable::class)
     fun boardUnavailable(): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, "The board could not be read just now. Try again in a minute.")
+
+    @ExceptionHandler(CvRequestNotFinished::class)
+    fun cvRequestNotFinished(): ProblemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "CV request is not finished yet.")
 }
