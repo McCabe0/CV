@@ -3,7 +3,7 @@ package com.skill2career.adapter.persistence.job
 import com.skill2career.adapter.messaging.FitMessage
 import com.skill2career.adapter.messaging.OutboxEntity
 import com.skill2career.adapter.messaging.OutboxRepo
-import com.skill2career.application.job.FitSummaryStore
+import com.skill2career.application.job.port.outbound.FitSummaryPort
 import com.skill2career.domain.job.model.FitStatus
 import com.skill2career.domain.job.model.FitSummary
 import com.skill2career.domain.profile.model.OwnerId
@@ -65,13 +65,13 @@ interface FitSummaryJpaRepo : JpaRepository<FitSummaryEntity, Long> {
     ): FitSummaryEntity?
 }
 
-/** The [FitSummaryStore] port, on postgres. A summary and its queued work are saved together, or neither. */
+/** The [FitSummaryPort] port, on postgres. A summary and its queued work are saved together, or neither. */
 @Repository
 @Transactional
 class FitSummaryJpaAdapter(
     private val repo: FitSummaryJpaRepo,
     private val outbox: OutboxRepo,
-) : FitSummaryStore {
+) : FitSummaryPort {
     override fun save(
         summary: FitSummary,
         queueWork: Boolean,

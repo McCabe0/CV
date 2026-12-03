@@ -17,26 +17,26 @@ cv-api/
 │  └─ service/        domain rules over many objects (JobReconciler, JobMatcher)
 │
 ├─ application/<feature>/
-│  ├─ port/in/        the use cases, as interfaces: RequestCvUseCase, FindProfileUseCase
-│  ├─ port/out/       what the core needs from outside: CvRequestPort, InterviewerPort
-│  ├─ service/        implements port/in using port/out: CvRequestService
+│  ├─ port/inbound/   the use cases, as interfaces: RequestCvUseCase, FindProfileUseCase
+│  ├─ port/outbound/  what the core needs from outside: CvRequestPort, InterviewerPort
+│  ├─ service/        implements port/inbound using port/outbound: CvRequestService
 │  ├─ model/          read models the use cases return: CvListing, CompanyHealth
 │  └─ exception/      what a use case refuses with: CvRequestNotFound
 │
 ├─ adapters/
-│  ├─ in/             DRIVING: these call port/in
+│  ├─ inbound/        DRIVING: these call port/inbound
 │  │  ├─ web/<feature>/
 │  │  │  ├─ *Controller, *ExceptionHandler
 │  │  │  ├─ dto/request/, dto/response/
-│  │  │  └─ mapper/        domain → dto
-│  │  ├─ web/common/        ApiExceptionHandler, security/
-│  │  ├─ messaging/         kafka listeners, and message/ for what they read
+│  │  │  └─ mapper/     domain → dto
+│  │  ├─ web/common/    ApiExceptionHandler, security/
+│  │  ├─ messaging/     kafka listeners, and message/ for what they read
 │  │  └─ scheduler/
-│  └─ out/            DRIVEN: these implement port/out
+│  └─ outbound/       DRIVEN: these implement port/outbound
 │     ├─ persistence/<feature>/
 │     │  ├─ *PersistenceAdapter
 │     │  ├─ entity/, repository/
-│     │  └─ mapper/        entity ⇄ domain
+│     │  └─ mapper/     entity ⇄ domain
 │     ├─ persistence/common/converter/
 │     ├─ messaging/outbox/
 │     ├─ agent/       the LLM agents behind InterviewerPort, WriterPort, CriticPort, FitExplainerPort
@@ -48,9 +48,9 @@ cv-api/
 
 ## rules
 - One public type per file, named after it.
-- Controllers, listeners and schedulers depend only on `port/in`, never on a service class.
-- Services implement `port/in` and depend only on `port/out` and the domain.
-- Outbound adapters implement `port/out`, and never call a service.
+- Controllers, listeners and schedulers depend only on `port/inbound`, never on a service class.
+- Services implement `port/inbound` and depend only on `port/outbound` and the domain.
+- Outbound adapters implement `port/outbound`, and never call a service.
 - Use cases are one interface each, and one service per feature implements its use cases.
   `CvRequestService` implements `RequestCvUseCase`, `FindCvRequestUseCase` and the rest, so a caller
   sees only the one it needs. Worker-side work gets its own service, such as `CvWritingService`.
@@ -65,3 +65,7 @@ cv-api/
 - Finding a class is finding its name. Its folder tells you its role.
 - The use case interfaces let a controller test fake just the use case it calls.
 - There are more files, but each one is small, and none mixes two roles.
+
+## why `inbound` and `outbound`, not `in` and `out`
+`in` is a reserved word in Kotlin, so a package named `in` has to be written as `` port.`in` `` in every
+import. `inbound` and `outbound` mean the same and need no quoting.

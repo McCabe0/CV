@@ -1,6 +1,6 @@
 package com.skill2career.adapter.persistence.job
 
-import com.skill2career.application.job.CrawlResults
+import com.skill2career.application.job.port.outbound.CrawlResultPort
 import com.skill2career.domain.job.model.CrawlOutcome
 import com.skill2career.domain.job.model.CrawlResult
 import jakarta.persistence.Column
@@ -50,12 +50,12 @@ class CrawlResultEntity(
 
 interface CrawlResultJpaRepo : JpaRepository<CrawlResultEntity, Long>
 
-/** The [CrawlResults] port, on postgres: one row per company, its latest crawl. */
+/** The [CrawlResultPort] port, on postgres: one row per company, its latest crawl. */
 @Repository
 @Transactional
 class CrawlResultJpaAdapter(
     private val repo: CrawlResultJpaRepo,
-) : CrawlResults {
+) : CrawlResultPort {
     override fun record(result: CrawlResult) {
         repo.save(CrawlResultEntity.of(result))
     }

@@ -1,6 +1,6 @@
 package com.skill2career.adapter.web.cv
 
-import com.skill2career.application.cv.CvListing
+import com.skill2career.application.cv.model.CvListing
 import com.skill2career.domain.cv.model.Answer
 import com.skill2career.domain.cv.model.Cv
 import com.skill2career.domain.cv.model.CvRequest

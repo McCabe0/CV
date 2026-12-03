@@ -4,14 +4,14 @@ import com.skill2career.adapter.jobboard.JobBoardUnavailable
 import com.skill2career.adapter.jobboard.UnknownJobBoard
 import com.skill2career.adapter.web.ApiExceptionHandler
 import com.skill2career.adapter.web.security.SecurityConfiguration
-import com.skill2career.application.job.CompanyAlreadyTracked
-import com.skill2career.application.job.CompanyHealth
-import com.skill2career.application.job.CompanyNotTracked
-import com.skill2career.application.job.CrawlNow
-import com.skill2career.application.job.ListCompanies
-import com.skill2career.application.job.StopTracking
-import com.skill2career.application.job.TrackCompany
-import com.skill2career.application.job.TrackedCompanyNotFound
+import com.skill2career.application.job.exception.CompanyAlreadyTracked
+import com.skill2career.application.job.exception.CompanyNotTracked
+import com.skill2career.application.job.exception.TrackedCompanyNotFound
+import com.skill2career.application.job.model.CompanyHealth
+import com.skill2career.application.job.port.inbound.CrawlNowUseCase
+import com.skill2career.application.job.port.inbound.ListCompaniesUseCase
+import com.skill2career.application.job.port.inbound.StopTrackingUseCase
+import com.skill2career.application.job.port.inbound.TrackCompanyUseCase
 import com.skill2career.domain.job.model.CrawlOutcome
 import com.skill2career.domain.job.model.CrawlResult
 import com.skill2career.domain.job.model.SourceType
@@ -46,16 +46,16 @@ class CompanyAdminResourceTest {
     lateinit var mockMvc: MockMvc
 
     @MockitoBean
-    lateinit var list: ListCompanies
+    lateinit var list: ListCompaniesUseCase
 
     @MockitoBean
-    lateinit var track: TrackCompany
+    lateinit var track: TrackCompanyUseCase
 
     @MockitoBean
-    lateinit var stop: StopTracking
+    lateinit var stop: StopTrackingUseCase
 
     @MockitoBean
-    lateinit var crawlNow: CrawlNow
+    lateinit var crawlNow: CrawlNowUseCase
 
     @MockitoBean
     lateinit var jwtDecoder: JwtDecoder

@@ -2,9 +2,9 @@ package com.skill2career.adapter.web.profile
 
 import com.skill2career.adapter.web.ApiExceptionHandler
 import com.skill2career.adapter.web.security.SecurityConfiguration
-import com.skill2career.application.profile.FindProfile
-import com.skill2career.application.profile.ProfileNotFound
-import com.skill2career.application.profile.SaveProfile
+import com.skill2career.application.profile.exception.ProfileNotFound
+import com.skill2career.application.profile.port.inbound.FindProfileUseCase
+import com.skill2career.application.profile.port.inbound.SaveProfileUseCase
 import com.skill2career.domain.profile.model.OwnerId
 import com.skill2career.domain.profile.model.Profile
 import com.skill2career.domain.profile.model.ProfileFixtures.profile
@@ -73,10 +73,10 @@ class ProfileResourceTest {
     lateinit var objectMapper: ObjectMapper
 
     @MockitoBean
-    lateinit var saveProfile: SaveProfile
+    lateinit var saveProfile: SaveProfileUseCase
 
     @MockitoBean
-    lateinit var findProfile: FindProfile
+    lateinit var findProfile: FindProfileUseCase
 
     @MockitoBean
     lateinit var jwtDecoder: JwtDecoder

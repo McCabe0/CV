@@ -1,6 +1,6 @@
 package com.skill2career.adapter.agents
 
-import com.skill2career.application.cv.Brief
+import com.skill2career.application.cv.model.Brief
 import com.skill2career.domain.cv.model.CvFixtures.cv
 import com.skill2career.domain.cv.model.CvFixtures.rejected
 import com.skill2career.domain.cv.model.CvRole

@@ -130,7 +130,7 @@ class PostgresJobIndexTest : PostgresTest() {
         limit: Int = 10,
     ) = index.find(text, filter, offset, limit)
 
-    private fun ids(found: com.skill2career.application.job.FoundJobs) = found.jobs.map { it.job.posting.externalId }
+    private fun ids(found: com.skill2career.application.job.model.FoundJobs) = found.jobs.map { it.job.posting.externalId }
 
     @Test
     fun `finds what a candidate typed as every word, whatever its case, with its company`() {

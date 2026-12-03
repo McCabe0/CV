@@ -4,8 +4,8 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
-import com.skill2career.application.job.GiveUpOnFitSummary
-import com.skill2career.application.job.WriteFitSummary
+import com.skill2career.application.job.port.inbound.GiveUpOnFitSummaryUseCase
+import com.skill2career.application.job.port.inbound.WriteFitSummaryUseCase
 import com.skill2career.domain.job.model.FitSummary
 import com.skill2career.domain.profile.model.ProfileFixtures.OWNER
 import org.assertj.core.api.Assertions.assertThat
@@ -23,9 +23,9 @@ import java.util.UUID
 import kotlin.test.Test
 
 class FitWorkListenerTest {
-    private val write = mock<WriteFitSummary>()
+    private val write = mock<WriteFitSummaryUseCase>()
     private val processed = mock<ProcessedEventRepo>()
-    private val giveUp = mock<GiveUpOnFitSummary>()
+    private val giveUp = mock<GiveUpOnFitSummaryUseCase>()
     private val listener = FitWorkListener(write, processed, giveUp)
 
     private val event = UUID.randomUUID()

@@ -11,31 +11,21 @@ import com.skill2career.adapter.web.job.JobMatchResource
 import com.skill2career.adapter.web.profile.ProfileResource
 import com.skill2career.app.role.AppRole
 import com.skill2career.app.role.ConditionalOnRole
-import com.skill2career.application.cv.AnswerQuestions
-import com.skill2career.application.cv.CvRequestStore
-import com.skill2career.application.cv.DeleteCvRequest
-import com.skill2career.application.cv.FindCvRequest
-import com.skill2career.application.cv.ListCvRequests
-import com.skill2career.application.cv.RequestCv
-import com.skill2career.application.job.CrawlNow
-import com.skill2career.application.job.CrawlQueue
-import com.skill2career.application.job.CrawlResults
-import com.skill2career.application.job.FindFitSummary
-import com.skill2career.application.job.FitSummaryStore
-import com.skill2career.application.job.JobIndex
-import com.skill2career.application.job.JobSource
-import com.skill2career.application.job.JobStore
-import com.skill2career.application.job.ListCompanies
-import com.skill2career.application.job.ListedJobs
-import com.skill2career.application.job.MatchJobs
-import com.skill2career.application.job.RequestFitSummary
-import com.skill2career.application.job.SearchJobs
-import com.skill2career.application.job.StopTracking
-import com.skill2career.application.job.TrackCompany
-import com.skill2career.application.job.TrackedCompanyStore
-import com.skill2career.application.profile.FindProfile
-import com.skill2career.application.profile.ProfileStore
-import com.skill2career.application.profile.SaveProfile
+import com.skill2career.application.cv.port.outbound.CvRequestPort
+import com.skill2career.application.cv.service.CvRequestService
+import com.skill2career.application.job.port.outbound.CrawlQueuePort
+import com.skill2career.application.job.port.outbound.CrawlResultPort
+import com.skill2career.application.job.port.outbound.FitSummaryPort
+import com.skill2career.application.job.port.outbound.JobBoardPort
+import com.skill2career.application.job.port.outbound.JobIndexPort
+import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.TrackedCompanyPort
+import com.skill2career.application.job.service.CompanyAdminService
+import com.skill2career.application.job.service.FitSummaryService
+import com.skill2career.application.job.service.JobMatchService
+import com.skill2career.application.job.service.ListedJobFinder
+import com.skill2career.application.profile.port.outbound.ProfilePort
+import com.skill2career.application.profile.service.ProfileService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Import
@@ -61,83 +51,36 @@ import java.time.Clock
 )
 class ApiWiring {
     @Bean
-    fun listCompanies(
-        companies: TrackedCompanyStore,
-        jobs: JobStore,
-        results: CrawlResults,
-    ): ListCompanies = ListCompanies(companies, jobs, results)
-
-    @Bean
-    fun trackCompany(
-        companies: TrackedCompanyStore,
-        sources: List<JobSource>,
-        queue: CrawlQueue,
-    ): TrackCompany = TrackCompany(companies, sources, queue)
-
-    @Bean
-    fun stopTracking(
-        companies: TrackedCompanyStore,
-        jobs: JobStore,
+    fun companyAdminService(
+        companies: TrackedCompanyPort,
+        jobs: JobPort,
+        results: CrawlResultPort,
+        boards: List<JobBoardPort>,
+        queue: CrawlQueuePort,
         clock: Clock,
-    ): StopTracking = StopTracking(companies, jobs, clock)
+    ): CompanyAdminService = CompanyAdminService(companies, jobs, results, boards, queue, clock)
 
     @Bean
-    fun crawlNow(
-        companies: TrackedCompanyStore,
-        queue: CrawlQueue,
-    ): CrawlNow = CrawlNow(companies, queue)
+    fun profileService(profiles: ProfilePort): ProfileService = ProfileService(profiles)
 
     @Bean
-    fun saveProfile(store: ProfileStore): SaveProfile = SaveProfile(store)
+    fun cvRequestService(
+        requests: CvRequestPort,
+        profiles: ProfilePort,
+        jobs: JobPort,
+        companies: TrackedCompanyPort,
+    ): CvRequestService = CvRequestService(requests, profiles, jobs, ListedJobFinder(jobs, companies))
 
     @Bean
-    fun findProfile(store: ProfileStore): FindProfile = FindProfile(store)
+    fun jobMatchService(
+        profiles: ProfilePort,
+        index: JobIndexPort,
+    ): JobMatchService = JobMatchService(profiles, index)
 
     @Bean
-    fun requestCv(
-        profiles: ProfileStore,
-        requests: CvRequestStore,
-        jobs: JobStore,
-    ): RequestCv = RequestCv(profiles, requests, jobs)
-
-    @Bean
-    fun findCvRequest(requests: CvRequestStore): FindCvRequest = FindCvRequest(requests)
-
-    @Bean
-    fun listCvRequests(
-        requests: CvRequestStore,
-        jobs: JobStore,
-        companies: TrackedCompanyStore,
-    ): ListCvRequests = ListCvRequests(requests, ListedJobs(jobs, companies))
-
-    @Bean
-    fun deleteCvRequest(requests: CvRequestStore): DeleteCvRequest = DeleteCvRequest(requests)
-
-    @Bean
-    fun answerQuestions(
-        requests: CvRequestStore,
-        profiles: ProfileStore,
-    ): AnswerQuestions = AnswerQuestions(requests, profiles)
-
-    @Bean
-    fun matchJobs(
-        profiles: ProfileStore,
-        index: JobIndex,
-    ): MatchJobs = MatchJobs(profiles, index)
-
-    @Bean
-    fun searchJobs(
-        profiles: ProfileStore,
-        index: JobIndex,
-    ): SearchJobs = SearchJobs(profiles, index)
-
-    @Bean
-    fun requestFitSummary(
-        profiles: ProfileStore,
-        jobs: JobStore,
-        summaries: FitSummaryStore,
-    ): RequestFitSummary = RequestFitSummary(profiles, jobs, summaries)
-
-    @Bean
-    fun findFitSummary(summaries: FitSummaryStore): FindFitSummary = FindFitSummary(summaries)
+    fun fitSummaryService(
+        profiles: ProfilePort,
+        jobs: JobPort,
+        summaries: FitSummaryPort,
+    ): FitSummaryService = FitSummaryService(profiles, jobs, summaries)
 }

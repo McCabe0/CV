@@ -2,9 +2,9 @@ package com.skill2career.adapter.web.job
 
 import com.skill2career.adapter.web.ApiExceptionHandler
 import com.skill2career.adapter.web.security.SecurityConfiguration
-import com.skill2career.application.job.MatchJobs
-import com.skill2career.application.job.SearchJobs
-import com.skill2career.application.profile.ProfileNotFound
+import com.skill2career.application.job.port.inbound.MatchJobsUseCase
+import com.skill2career.application.job.port.inbound.SearchJobsUseCase
+import com.skill2career.application.profile.exception.ProfileNotFound
 import com.skill2career.domain.job.model.JobFilter
 import com.skill2career.domain.job.model.JobFixtures.FIRST_SEEN
 import com.skill2career.domain.job.model.JobFixtures.job
@@ -45,10 +45,10 @@ class JobMatchResourceTest {
     lateinit var mockMvc: MockMvc
 
     @MockitoBean
-    lateinit var matchJobs: MatchJobs
+    lateinit var matchJobs: MatchJobsUseCase
 
     @MockitoBean
-    lateinit var searchJobs: SearchJobs
+    lateinit var searchJobs: SearchJobsUseCase
 
     @MockitoBean
     lateinit var jwtDecoder: JwtDecoder

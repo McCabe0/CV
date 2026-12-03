@@ -1,8 +1,8 @@
 package com.skill2career.adapter.messaging
 
-import com.skill2career.application.cv.AdvanceCvRequest
-import com.skill2career.application.cv.CvRequestNotFound
-import com.skill2career.application.cv.GiveUpOnCvRequest
+import com.skill2career.application.cv.exception.CvRequestNotFound
+import com.skill2career.application.cv.port.inbound.AdvanceCvRequestUseCase
+import com.skill2career.application.cv.port.inbound.GiveUpOnCvRequestUseCase
 import com.skill2career.domain.cv.model.CvRequest
 import com.skill2career.domain.cv.model.CvStatus
 import jakarta.persistence.Entity
@@ -39,9 +39,9 @@ interface ProcessedEventRepo : JpaRepository<ProcessedEventEntity, UUID>
  */
 @Component
 class CvWorkListener(
-    private val advance: AdvanceCvRequest,
+    private val advance: AdvanceCvRequestUseCase,
     private val processed: ProcessedEventRepo,
-    private val giveUp: GiveUpOnCvRequest,
+    private val giveUp: GiveUpOnCvRequestUseCase,
 ) {
     @RetryableTopic(
         attempts = "\${cv.worker.attempts:4}",

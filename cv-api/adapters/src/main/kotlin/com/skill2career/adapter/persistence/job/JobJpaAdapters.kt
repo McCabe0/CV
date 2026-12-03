@@ -1,7 +1,7 @@
 package com.skill2career.adapter.persistence.job
 
-import com.skill2career.application.job.JobStore
-import com.skill2career.application.job.TrackedCompanyStore
+import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.TrackedCompanyPort
 import com.skill2career.domain.job.model.Job
 import com.skill2career.domain.job.model.JobPosting
 import com.skill2career.domain.job.model.SourceType
@@ -49,12 +49,12 @@ interface TrackedCompanyJpaRepo : JpaRepository<TrackedCompanyEntity, Long> {
     ): TrackedCompanyEntity?
 }
 
-/** The [TrackedCompanyStore] port, on postgres. One board is tracked once: a second is refused. */
+/** The [TrackedCompanyPort] port, on postgres. One board is tracked once: a second is refused. */
 @Repository
 @Transactional(readOnly = true)
 class TrackedCompanyJpaAdapter(
     private val repo: TrackedCompanyJpaRepo,
-) : TrackedCompanyStore {
+) : TrackedCompanyPort {
     override fun all(): List<TrackedCompany> = repo.findAll().sortedBy { it.id }.map { it.toDomain() }
 
     override fun find(id: Long): TrackedCompany? = repo.findById(id).map { it.toDomain() }.orElse(null)
@@ -137,12 +137,12 @@ interface JobJpaRepo : JpaRepository<JobEntity, Long> {
     fun liveCounts(): List<LiveCount>
 }
 
-/** The [JobStore] port, on postgres. A crawl's changes are saved in one transaction: all, or none. */
+/** The [JobPort] port, on postgres. A crawl's changes are saved in one transaction: all, or none. */
 @Repository
 @Transactional
 class JobJpaAdapter(
     private val repo: JobJpaRepo,
-) : JobStore {
+) : JobPort {
     @Transactional(readOnly = true)
     override fun forCompany(companyId: Long): List<Job> = repo.findByCompanyId(companyId).map { it.toDomain() }
 

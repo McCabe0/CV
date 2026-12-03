@@ -1,6 +1,6 @@
 package com.skill2career.adapter.web.cv
 
-import com.skill2career.application.cv.CvRequestStore
+import com.skill2career.application.cv.port.outbound.CvRequestPort
 import com.skill2career.domain.cv.model.CvRequest
 import com.skill2career.domain.cv.model.CvStatus
 import org.springframework.beans.factory.annotation.Autowired
@@ -19,14 +19,14 @@ import java.util.concurrent.CopyOnWriteArraySet
  */
 @Component
 class ProgressStreams internal constructor(
-    private val requests: CvRequestStore,
+    private val requests: CvRequestPort,
     private val json: JsonMapper,
     private val newStream: () -> SseEmitter,
 ) {
     @Autowired
-    constructor(requests: CvRequestStore, json: JsonMapper) : this(requests, json, { SseEmitter(TIMEOUT_MS) })
+    constructor(requests: CvRequestPort, json: JsonMapper) : this(requests, json, { SseEmitter(TIMEOUT_MS) })
 
-    internal constructor(requests: CvRequestStore, newStream: () -> SseEmitter) :
+    internal constructor(requests: CvRequestPort, newStream: () -> SseEmitter) :
         this(requests, JsonMapper.builder().addModule(KotlinModule.Builder().build()).build(), newStream)
 
     private val open = ConcurrentHashMap<Long, MutableSet<SseEmitter>>()

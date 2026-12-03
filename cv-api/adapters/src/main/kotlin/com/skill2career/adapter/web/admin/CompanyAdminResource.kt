@@ -1,11 +1,11 @@
 package com.skill2career.adapter.web.admin
 
 import com.skill2career.adapter.jobboard.UnknownJobBoard
-import com.skill2career.application.job.CompanyHealth
-import com.skill2career.application.job.CrawlNow
-import com.skill2career.application.job.ListCompanies
-import com.skill2career.application.job.StopTracking
-import com.skill2career.application.job.TrackCompany
+import com.skill2career.application.job.model.CompanyHealth
+import com.skill2career.application.job.port.inbound.CrawlNowUseCase
+import com.skill2career.application.job.port.inbound.ListCompaniesUseCase
+import com.skill2career.application.job.port.inbound.StopTrackingUseCase
+import com.skill2career.application.job.port.inbound.TrackCompanyUseCase
 import com.skill2career.domain.job.model.CrawlResult
 import com.skill2career.domain.job.model.SourceType
 import com.skill2career.domain.job.model.TrackedCompany
@@ -42,10 +42,10 @@ import java.time.Instant
 @RequestMapping("/admin/companies")
 @PreAuthorize("hasRole('ADMIN')")
 class CompanyAdminResource(
-    private val list: ListCompanies,
-    private val track: TrackCompany,
-    private val stop: StopTracking,
-    private val crawlNow: CrawlNow,
+    private val list: ListCompaniesUseCase,
+    private val track: TrackCompanyUseCase,
+    private val stop: StopTrackingUseCase,
+    private val crawlNow: CrawlNowUseCase,
 ) {
     @Operation(summary = "Every company, with its live jobs and last crawl", description = "Tracked companies first.")
     @GetMapping
@@ -60,7 +60,7 @@ class CompanyAdminResource(
     @PostMapping
     @Transactional
     fun track(
-        @Valid @RequestBody body: TrackCompanyRequest,
+        @Valid @RequestBody body: TrackCompanyUseCaseRequest,
     ): ResponseEntity<CompanyResponse> {
         val name = body.name.trim()
         val token = body.boardToken.trim()
@@ -105,7 +105,7 @@ class CompanyAdminResource(
 }
 
 @Schema(description = "A company's job board to track.")
-data class TrackCompanyRequest(
+data class TrackCompanyUseCaseRequest(
     @field:NotBlank @field:Size(max = 100)
     @field:Schema(example = "Stripe")
     val name: String,

@@ -1,8 +1,8 @@
 package com.skill2career.adapter.web.profile
 
 import com.skill2career.adapter.web.security.ownerId
-import com.skill2career.application.profile.FindProfile
-import com.skill2career.application.profile.SaveProfile
+import com.skill2career.application.profile.port.inbound.FindProfileUseCase
+import com.skill2career.application.profile.port.inbound.SaveProfileUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/profile")
 @PreAuthorize("hasRole('CANDIDATE')")
 class ProfileResource(
-    private val saveProfile: SaveProfile,
-    private val findProfile: FindProfile,
+    private val saveProfile: SaveProfileUseCase,
+    private val findProfile: FindProfileUseCase,
 ) {
     @Operation(summary = "Your profile", description = "404 until you have saved one.")
     @GetMapping

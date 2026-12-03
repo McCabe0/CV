@@ -6,7 +6,7 @@ import com.skill2career.adapter.jobboard.JobBoardSettings
 import com.skill2career.adapter.jobboard.LeverSource
 import com.skill2career.adapter.jobboard.WorkableSource
 import com.skill2career.adapter.messaging.OutboxCrawlQueue
-import com.skill2career.application.job.JobSource
+import com.skill2career.application.job.port.outbound.JobBoardPort
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -27,20 +27,20 @@ class JobBoardWiring {
     @Bean
     fun greenhouse(
         @Value("\${jobs.boards.greenhouse-url:${GreenhouseSource.BOARDS}}") url: String,
-    ): JobSource = GreenhouseSource(JobBoardSettings(url))
+    ): JobBoardPort = GreenhouseSource(JobBoardSettings(url))
 
     @Bean
     fun lever(
         @Value("\${jobs.boards.lever-url:${LeverSource.BOARDS}}") url: String,
-    ): JobSource = LeverSource(JobBoardSettings(url))
+    ): JobBoardPort = LeverSource(JobBoardSettings(url))
 
     @Bean
     fun ashby(
         @Value("\${jobs.boards.ashby-url:${AshbySource.BOARDS}}") url: String,
-    ): JobSource = AshbySource(JobBoardSettings(url))
+    ): JobBoardPort = AshbySource(JobBoardSettings(url))
 
     @Bean
     fun workable(
         @Value("\${jobs.boards.workable-url:${WorkableSource.BOARDS}}") url: String,
-    ): JobSource = WorkableSource(JobBoardSettings(url))
+    ): JobBoardPort = WorkableSource(JobBoardSettings(url))
 }

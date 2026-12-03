@@ -2,10 +2,10 @@ package com.skill2career.adapter.agents
 
 import com.skill2career.adapter.llm.LlmClient
 import com.skill2career.adapter.llm.LlmRequest
-import com.skill2career.application.cv.Brief
-import com.skill2career.application.cv.Critic
-import com.skill2career.application.cv.Interviewer
-import com.skill2career.application.cv.Writer
+import com.skill2career.application.cv.model.Brief
+import com.skill2career.application.cv.port.outbound.CriticPort
+import com.skill2career.application.cv.port.outbound.InterviewerPort
+import com.skill2career.application.cv.port.outbound.WriterPort
 import com.skill2career.domain.cv.model.Cv
 import com.skill2career.domain.cv.model.CvRequest
 import com.skill2career.domain.cv.model.CvRole
@@ -20,7 +20,7 @@ import com.skill2career.domain.profile.model.Profile
 
 class LlmInterviewer(
     llm: LlmClient,
-) : Interviewer {
+) : InterviewerPort {
     private val call = AgentCall(llm)
 
     private data class Answer(
@@ -56,7 +56,7 @@ class LlmInterviewer(
 class LlmWriter(
     llm: LlmClient,
     private val guide: CvGuide,
-) : Writer {
+) : WriterPort {
     private val call = AgentCall(llm)
 
     override fun write(brief: Brief): Cv {
@@ -103,7 +103,7 @@ class LlmWriter(
 class LlmCritic(
     llm: LlmClient,
     private val guide: CvGuide,
-) : Critic {
+) : CriticPort {
     private val call = AgentCall(llm)
 
     private data class Answer(

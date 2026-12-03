@@ -2,18 +2,18 @@ package com.skill2career.adapter.web.cv
 
 import com.skill2career.adapter.web.ApiExceptionHandler
 import com.skill2career.adapter.web.security.SecurityConfiguration
-import com.skill2career.application.cv.AnswerQuestions
-import com.skill2career.application.cv.CvListing
-import com.skill2career.application.cv.CvRequestNotFinished
-import com.skill2career.application.cv.CvRequestNotFound
-import com.skill2career.application.cv.CvRequestStore
-import com.skill2career.application.cv.CvRequestSummary
-import com.skill2career.application.cv.DeleteCvRequest
-import com.skill2career.application.cv.FindCvRequest
-import com.skill2career.application.cv.ListCvRequests
-import com.skill2career.application.cv.RequestCv
-import com.skill2career.application.job.JobNotFound
-import com.skill2career.application.profile.ProfileNotFound
+import com.skill2career.application.cv.exception.CvRequestNotFinished
+import com.skill2career.application.cv.exception.CvRequestNotFound
+import com.skill2career.application.cv.model.CvListing
+import com.skill2career.application.cv.model.CvRequestSummary
+import com.skill2career.application.cv.port.inbound.AnswerQuestionsUseCase
+import com.skill2career.application.cv.port.inbound.DeleteCvRequestUseCase
+import com.skill2career.application.cv.port.inbound.FindCvRequestUseCase
+import com.skill2career.application.cv.port.inbound.ListCvRequestsUseCase
+import com.skill2career.application.cv.port.inbound.RequestCvUseCase
+import com.skill2career.application.cv.port.outbound.CvRequestPort
+import com.skill2career.application.job.exception.JobNotFound
+import com.skill2career.application.profile.exception.ProfileNotFound
 import com.skill2career.domain.cv.model.Answer
 import com.skill2career.domain.cv.model.CvFixtures.awaitingAnswers
 import com.skill2career.domain.cv.model.CvFixtures.cv
@@ -68,22 +68,22 @@ class CvRequestResourceTest {
     lateinit var mockMvc: MockMvc
 
     @MockitoBean
-    lateinit var requestCv: RequestCv
+    lateinit var requestCv: RequestCvUseCase
 
     @MockitoBean
-    lateinit var findCvRequest: FindCvRequest
+    lateinit var findCvRequest: FindCvRequestUseCase
 
     @MockitoBean
-    lateinit var answerQuestions: AnswerQuestions
+    lateinit var answerQuestions: AnswerQuestionsUseCase
 
     @MockitoBean
-    lateinit var listCvRequests: ListCvRequests
+    lateinit var listCvRequests: ListCvRequestsUseCase
 
     @MockitoBean
-    lateinit var deleteCvRequest: DeleteCvRequest
+    lateinit var deleteCvRequest: DeleteCvRequestUseCase
 
     @MockitoBean
-    lateinit var requests: CvRequestStore
+    lateinit var requests: CvRequestPort
 
     @MockitoBean
     lateinit var jwtDecoder: JwtDecoder

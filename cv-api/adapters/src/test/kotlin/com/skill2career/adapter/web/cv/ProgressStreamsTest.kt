@@ -1,6 +1,6 @@
 package com.skill2career.adapter.web.cv
 
-import com.skill2career.application.cv.InMemoryCvRequestStore
+import com.skill2career.application.cv.port.outbound.FakeCvRequestPort
 import com.skill2career.domain.cv.model.CvFixtures.awaitingAnswers
 import com.skill2career.domain.cv.model.CvFixtures.cv
 import com.skill2career.domain.cv.model.CvFixtures.review
@@ -33,7 +33,7 @@ class ProgressStreamsTest {
         }
     }
 
-    private val requests = InMemoryCvRequestStore()
+    private val requests = FakeCvRequestPort()
     private val browsers = ArrayDeque<Browser>()
     private val streams = ProgressStreams(requests) { browsers.removeFirst() }
 
@@ -140,7 +140,7 @@ class ProgressStreamsTest {
 
     @Test
     fun `keeps a stream open when the request is gone, sending nothing`() {
-        val store = org.mockito.kotlin.mock<com.skill2career.application.cv.CvRequestStore>()
+        val store = org.mockito.kotlin.mock<com.skill2career.application.cv.port.outbound.CvRequestPort>()
         val browser = Browser()
         val watching = ProgressStreams(store) { browser }
         watching.open(writing())

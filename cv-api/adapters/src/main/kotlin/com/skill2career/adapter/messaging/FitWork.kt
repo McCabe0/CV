@@ -1,8 +1,8 @@
 package com.skill2career.adapter.messaging
 
-import com.skill2career.application.job.FitSummaryNotFound
-import com.skill2career.application.job.GiveUpOnFitSummary
-import com.skill2career.application.job.WriteFitSummary
+import com.skill2career.application.job.exception.FitSummaryNotFound
+import com.skill2career.application.job.port.inbound.GiveUpOnFitSummaryUseCase
+import com.skill2career.application.job.port.inbound.WriteFitSummaryUseCase
 import org.slf4j.LoggerFactory
 import org.springframework.kafka.annotation.BackOff
 import org.springframework.kafka.annotation.DltHandler
@@ -32,9 +32,9 @@ data class FitMessage(
  */
 @Component
 class FitWorkListener(
-    private val write: WriteFitSummary,
+    private val write: WriteFitSummaryUseCase,
     private val processed: ProcessedEventRepo,
-    private val giveUp: GiveUpOnFitSummary,
+    private val giveUp: GiveUpOnFitSummaryUseCase,
 ) {
     @RetryableTopic(
         attempts = "\${jobs.fit.attempts:3}",

@@ -1,13 +1,13 @@
 package com.skill2career.adapter.messaging
 
 import com.skill2career.adapter.jobboard.UnknownJobBoard
-import com.skill2career.application.job.CrawlCompany
-import com.skill2career.application.job.CrawlQueue
-import com.skill2career.application.job.CrawlRuns
-import com.skill2career.application.job.NoJobSource
-import com.skill2career.application.job.RecordCrawlFailure
-import com.skill2career.application.job.ScheduleCrawl
-import com.skill2career.application.job.TrackedCompanyNotFound
+import com.skill2career.application.job.exception.NoJobBoard
+import com.skill2career.application.job.exception.TrackedCompanyNotFound
+import com.skill2career.application.job.port.inbound.CrawlCompanyUseCase
+import com.skill2career.application.job.port.inbound.RecordCrawlFailureUseCase
+import com.skill2career.application.job.port.inbound.ScheduleCrawlUseCase
+import com.skill2career.application.job.port.outbound.CrawlQueuePort
+import com.skill2career.application.job.port.outbound.CrawlRunPort
 import com.skill2career.domain.job.model.TrackedCompany
 import jakarta.persistence.EntityManager
 import org.apache.kafka.clients.consumer.ConsumerRecord
@@ -38,23 +38,23 @@ data class CrawlMessage(
     }
 }
 
-/** The [CrawlQueue] port, on the outbox: the crawl is sent to kafka once the transaction queueing it commits. */
+/** The [CrawlQueuePort] port, on the outbox: the crawl is sent to kafka once the transaction queueing it commits. */
 @Repository
 @Transactional
 class OutboxCrawlQueue(
     private val outbox: OutboxRepo,
-) : CrawlQueue {
+) : CrawlQueuePort {
     override fun queue(company: TrackedCompany) {
         outbox.save(OutboxEntity.crawl(CrawlMessage(UUID.randomUUID(), company.id!!)))
     }
 }
 
-/** The [CrawlRuns] port: a row per day, its date the primary key, so postgres lets only one claim it. */
+/** The [CrawlRunPort] port: a row per day, its date the primary key, so postgres lets only one claim it. */
 @Repository
 @Transactional
 class PostgresCrawlRuns(
     private val entityManager: EntityManager,
-) : CrawlRuns {
+) : CrawlRunPort {
     override fun claim(day: LocalDate): Boolean =
         entityManager
             .createNativeQuery("INSERT INTO {h-schema}crawl_runs (run_date) VALUES (:day) ON CONFLICT DO NOTHING")
@@ -69,7 +69,7 @@ class PostgresCrawlRuns(
 @Component
 @Transactional
 class CrawlScheduler(
-    private val schedule: ScheduleCrawl,
+    private val schedule: ScheduleCrawlUseCase,
     private val clock: Clock,
 ) {
     fun run() {
@@ -91,9 +91,9 @@ class CrawlScheduler(
  */
 @Component
 class JobCrawlListener(
-    private val crawl: CrawlCompany,
+    private val crawl: CrawlCompanyUseCase,
     private val processed: ProcessedEventRepo,
-    private val recordFailure: RecordCrawlFailure,
+    private val recordFailure: RecordCrawlFailureUseCase,
 ) {
     @RetryableTopic(
         attempts = "\${jobs.crawl.attempts:3}",
@@ -101,7 +101,7 @@ class JobCrawlListener(
         retryTopicSuffix = ".retry",
         dltTopicSuffix = ".dlq",
         sameIntervalTopicReuseStrategy = SameIntervalTopicReuseStrategy.SINGLE_TOPIC,
-        exclude = [UnknownJobBoard::class, TrackedCompanyNotFound::class, NoJobSource::class],
+        exclude = [UnknownJobBoard::class, TrackedCompanyNotFound::class, NoJobBoard::class],
     )
     @KafkaListener(topics = [Topics.JOBS_CRAWL], groupId = "job-worker")
     fun onCrawl(payload: String) {

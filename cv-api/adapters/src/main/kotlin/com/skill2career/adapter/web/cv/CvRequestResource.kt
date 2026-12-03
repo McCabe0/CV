@@ -1,12 +1,12 @@
 package com.skill2career.adapter.web.cv
 
 import com.skill2career.adapter.web.security.ownerId
-import com.skill2career.application.cv.AnswerQuestions
-import com.skill2career.application.cv.DeleteCvRequest
-import com.skill2career.application.cv.FindCvRequest
-import com.skill2career.application.cv.ListCvRequests
-import com.skill2career.application.cv.RequestCv
-import com.skill2career.application.profile.ProfileNotFound
+import com.skill2career.application.cv.port.inbound.AnswerQuestionsUseCase
+import com.skill2career.application.cv.port.inbound.DeleteCvRequestUseCase
+import com.skill2career.application.cv.port.inbound.FindCvRequestUseCase
+import com.skill2career.application.cv.port.inbound.ListCvRequestsUseCase
+import com.skill2career.application.cv.port.inbound.RequestCvUseCase
+import com.skill2career.application.profile.exception.ProfileNotFound
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
@@ -39,14 +39,14 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 @RequestMapping("/cv-requests")
 @PreAuthorize("hasRole('CANDIDATE')")
 class CvRequestResource(
-    private val requestCv: RequestCv,
-    private val findCvRequest: FindCvRequest,
-    private val answerQuestions: AnswerQuestions,
-    private val listCvRequests: ListCvRequests,
-    private val deleteCvRequest: DeleteCvRequest,
+    private val requestCv: RequestCvUseCase,
+    private val findCvRequest: FindCvRequestUseCase,
+    private val answerQuestions: AnswerQuestionsUseCase,
+    private val listCvRequests: ListCvRequestsUseCase,
+    private val deleteCvRequest: DeleteCvRequestUseCase,
     private val streams: ProgressStreams,
 ) {
-    @Operation(summary = "Your CVs", description = "Newest first, at most ${ListCvRequests.LIMIT}. Read each CV at its own request.")
+    @Operation(summary = "Your CVs", description = "Newest first, at most ${ListCvRequestsUseCase.LIMIT}. Read each CV at its own request.")
     @GetMapping
     fun list(
         @AuthenticationPrincipal jwt: Jwt,

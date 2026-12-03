@@ -1,6 +1,6 @@
 package com.skill2career.adapter.persistence.profile
 
-import com.skill2career.application.profile.ProfileStore
+import com.skill2career.application.profile.port.outbound.ProfilePort
 import com.skill2career.domain.profile.model.OwnerId
 import com.skill2career.domain.profile.model.Profile
 import org.springframework.data.jpa.repository.JpaRepository
@@ -11,12 +11,12 @@ interface ProfileJpaRepo : JpaRepository<ProfileEntity, Long> {
     fun findByOwnerId(ownerId: String): ProfileEntity?
 }
 
-/** The [ProfileStore] port, on postgres. */
+/** The [ProfilePort] port, on postgres. */
 @Repository
 @Transactional
 class ProfileJpaAdapter(
     private val repo: ProfileJpaRepo,
-) : ProfileStore {
+) : ProfilePort {
     @Transactional(readOnly = true)
     override fun findByOwner(ownerId: OwnerId): Profile? = repo.findByOwnerId(ownerId.value)?.toDomain()
 

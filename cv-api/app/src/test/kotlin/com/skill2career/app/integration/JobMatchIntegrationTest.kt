@@ -1,7 +1,7 @@
 package com.skill2career.app.integration
 
-import com.skill2career.application.job.JobStore
-import com.skill2career.application.job.TrackedCompanyStore
+import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.TrackedCompanyPort
 import com.skill2career.domain.job.model.Job
 import com.skill2career.domain.job.model.JobPosting
 import com.skill2career.domain.job.model.Workplace
@@ -15,10 +15,10 @@ import kotlin.test.Test
  */
 class JobMatchIntegrationTest : KeycloakIntegrationBase() {
     @Autowired
-    lateinit var jobs: JobStore
+    lateinit var jobs: JobPort
 
     @Autowired
-    lateinit var companies: TrackedCompanyStore
+    lateinit var companies: TrackedCompanyPort
 
     private val profile =
         mapOf(

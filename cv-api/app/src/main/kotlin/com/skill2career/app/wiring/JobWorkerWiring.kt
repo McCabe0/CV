@@ -5,15 +5,13 @@ import com.skill2career.adapter.messaging.JobCrawlListener
 import com.skill2career.adapter.messaging.PostgresCrawlRuns
 import com.skill2career.app.role.AppRole
 import com.skill2career.app.role.ConditionalOnRole
-import com.skill2career.application.job.CrawlCompany
-import com.skill2career.application.job.CrawlQueue
-import com.skill2career.application.job.CrawlResults
-import com.skill2career.application.job.CrawlRuns
-import com.skill2career.application.job.JobSource
-import com.skill2career.application.job.JobStore
-import com.skill2career.application.job.RecordCrawlFailure
-import com.skill2career.application.job.ScheduleCrawl
-import com.skill2career.application.job.TrackedCompanyStore
+import com.skill2career.application.job.port.outbound.CrawlQueuePort
+import com.skill2career.application.job.port.outbound.CrawlResultPort
+import com.skill2career.application.job.port.outbound.CrawlRunPort
+import com.skill2career.application.job.port.outbound.JobBoardPort
+import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.TrackedCompanyPort
+import com.skill2career.application.job.service.CrawlService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Import
@@ -29,26 +27,15 @@ import java.time.Clock
 @Import(JobBoardWiring::class, JobCrawlListener::class, CrawlScheduler::class, PostgresCrawlRuns::class)
 class JobWorkerWiring {
     @Bean
-    fun crawlCompany(
-        companies: TrackedCompanyStore,
-        sources: List<JobSource>,
-        jobs: JobStore,
-        results: CrawlResults,
+    fun crawlService(
+        companies: TrackedCompanyPort,
+        boards: List<JobBoardPort>,
+        jobs: JobPort,
+        results: CrawlResultPort,
+        runs: CrawlRunPort,
+        queue: CrawlQueuePort,
         clock: Clock,
-    ): CrawlCompany = CrawlCompany(companies, sources, jobs, results, clock)
-
-    @Bean
-    fun recordCrawlFailure(
-        results: CrawlResults,
-        clock: Clock,
-    ): RecordCrawlFailure = RecordCrawlFailure(results, clock)
-
-    @Bean
-    fun scheduleCrawl(
-        companies: TrackedCompanyStore,
-        runs: CrawlRuns,
-        queue: CrawlQueue,
-    ): ScheduleCrawl = ScheduleCrawl(companies, runs, queue)
+    ): CrawlService = CrawlService(companies, boards, jobs, results, runs, queue, clock)
 
     @Bean
     fun crawlSchedule(scheduler: CrawlScheduler): CrawlSchedule = CrawlSchedule(scheduler)

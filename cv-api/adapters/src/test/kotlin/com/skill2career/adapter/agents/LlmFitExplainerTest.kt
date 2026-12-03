@@ -1,6 +1,6 @@
 package com.skill2career.adapter.agents
 
-import com.skill2career.application.cv.AgentFailure
+import com.skill2career.application.cv.exception.AgentFailure
 import com.skill2career.domain.job.model.JobFixtures.job
 import com.skill2career.domain.job.model.JobFixtures.posting
 import com.skill2career.domain.job.model.ListedJob

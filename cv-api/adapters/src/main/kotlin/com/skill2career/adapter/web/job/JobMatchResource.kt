@@ -1,8 +1,8 @@
 package com.skill2career.adapter.web.job
 
 import com.skill2career.adapter.web.security.ownerId
-import com.skill2career.application.job.MatchJobs
-import com.skill2career.application.job.SearchJobs
+import com.skill2career.application.job.port.inbound.MatchJobsUseCase
+import com.skill2career.application.job.port.inbound.SearchJobsUseCase
 import com.skill2career.domain.job.model.JobFilter
 import com.skill2career.domain.job.model.JobMatch
 import com.skill2career.domain.job.model.JobPage
@@ -31,8 +31,8 @@ import java.time.Instant
 @RequestMapping("/jobs")
 @PreAuthorize("hasRole('CANDIDATE')")
 class JobMatchResource(
-    private val matchJobs: MatchJobs,
-    private val searchJobs: SearchJobs,
+    private val matchJobs: MatchJobsUseCase,
+    private val searchJobs: SearchJobsUseCase,
 ) {
     @Operation(
         summary = "Jobs that fit your skills",

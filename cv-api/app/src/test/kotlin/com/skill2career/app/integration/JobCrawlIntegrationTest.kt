@@ -8,10 +8,10 @@ import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.skill2career.adapter.messaging.CrawlScheduler
-import com.skill2career.application.job.CrawlQueue
-import com.skill2career.application.job.CrawlResults
-import com.skill2career.application.job.JobStore
-import com.skill2career.application.job.TrackedCompanyStore
+import com.skill2career.application.job.port.outbound.CrawlQueuePort
+import com.skill2career.application.job.port.outbound.CrawlResultPort
+import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.TrackedCompanyPort
 import com.skill2career.domain.job.model.CrawlOutcome
 import com.skill2career.domain.job.model.TrackedCompany
 import org.assertj.core.api.Assertions.assertThat
@@ -56,16 +56,16 @@ class JobCrawlIntegrationTest : KeycloakIntegrationBase() {
     lateinit var scheduler: CrawlScheduler
 
     @Autowired
-    lateinit var queue: CrawlQueue
+    lateinit var queue: CrawlQueuePort
 
     @Autowired
-    lateinit var companies: TrackedCompanyStore
+    lateinit var companies: TrackedCompanyPort
 
     @Autowired
-    lateinit var jobs: JobStore
+    lateinit var jobs: JobPort
 
     @Autowired
-    lateinit var results: CrawlResults
+    lateinit var results: CrawlResultPort
 
     @Autowired
     lateinit var jdbc: JdbcTemplate

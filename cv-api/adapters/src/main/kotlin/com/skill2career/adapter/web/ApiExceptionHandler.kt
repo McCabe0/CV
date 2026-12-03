@@ -1,15 +1,15 @@
 package com.skill2career.adapter.web
 
 import com.skill2career.adapter.jobboard.JobBoardUnavailable
-import com.skill2career.application.cv.CvRequestNotFinished
-import com.skill2career.application.cv.CvRequestNotFound
-import com.skill2career.application.job.CompanyAlreadyTracked
-import com.skill2career.application.job.CompanyNotTracked
-import com.skill2career.application.job.FitSummaryNotFound
-import com.skill2career.application.job.JobNotFound
-import com.skill2career.application.job.NoJobSource
-import com.skill2career.application.job.TrackedCompanyNotFound
-import com.skill2career.application.profile.ProfileNotFound
+import com.skill2career.application.cv.exception.CvRequestNotFinished
+import com.skill2career.application.cv.exception.CvRequestNotFound
+import com.skill2career.application.job.exception.CompanyAlreadyTracked
+import com.skill2career.application.job.exception.CompanyNotTracked
+import com.skill2career.application.job.exception.FitSummaryNotFound
+import com.skill2career.application.job.exception.JobNotFound
+import com.skill2career.application.job.exception.NoJobBoard
+import com.skill2career.application.job.exception.TrackedCompanyNotFound
+import com.skill2career.application.profile.exception.ProfileNotFound
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -42,7 +42,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     fun notTracked(): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "This company is no longer tracked. Track it again to crawl it.")
 
-    @ExceptionHandler(NoJobSource::class)
+    @ExceptionHandler(NoJobBoard::class)
     fun noSource(): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, "Boards of this kind cannot be read.")
 

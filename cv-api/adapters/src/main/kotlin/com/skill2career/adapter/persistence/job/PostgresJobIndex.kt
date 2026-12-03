@@ -1,7 +1,7 @@
 package com.skill2career.adapter.persistence.job
 
-import com.skill2career.application.job.FoundJobs
-import com.skill2career.application.job.JobIndex
+import com.skill2career.application.job.model.FoundJobs
+import com.skill2career.application.job.port.outbound.JobIndexPort
 import com.skill2career.domain.job.model.JobFilter
 import com.skill2career.domain.job.model.ListedJob
 import com.skill2career.domain.job.model.Workplace
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * The [JobIndex] port, on postgres full text search (`jobs.search`, V7). A skill search takes each term as
+ * The [JobIndexPort] port, on postgres full text search (`jobs.search`, V7). A skill search takes each term as
  * a phrase, any of them matching, so "Spring Boot" is not found in "Spring cleaning, then boot camp". What
  * a candidate types is read as a web search engine would, by websearch_to_tsquery, which takes any text
  * without failing. Either way the text is only ever bound as a value: it is never read as sql.
@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional
 class PostgresJobIndex(
     private val entities: EntityManager,
     private val companies: TrackedCompanyJpaRepo,
-) : JobIndex {
+) : JobIndexPort {
     override fun search(
         terms: List<String>,
         filter: JobFilter,

@@ -12,7 +12,7 @@ deleted once the rebuild replaced them, after slice 5.
 - integration tests use real containers: postgres, keycloak and kafka, through testcontainers. Outside
   http services (the LLMs, the job boards) are wiremock.
 - `./gradlew check` holds the rules: ktlint, and 90% line and branch coverage. It must stay green.
-- small classes, one reason to change each. A use case is one interface in `port/in`, and a service per
+- small classes, one reason to change each. A use case is one interface in `port/inbound`, and a service per
   feature implements them. The folders and naming are in `structure.md`.
 - no inline imports, and no wildcard imports.
 - default to LAZY for any joins.

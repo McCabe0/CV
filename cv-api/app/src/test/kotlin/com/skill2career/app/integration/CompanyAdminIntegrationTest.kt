@@ -5,9 +5,9 @@ import com.github.tomakehurst.wiremock.client.WireMock.get
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
-import com.skill2career.application.job.CrawlResults
-import com.skill2career.application.job.JobStore
-import com.skill2career.application.job.TrackedCompanyStore
+import com.skill2career.application.job.port.outbound.CrawlResultPort
+import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.TrackedCompanyPort
 import com.skill2career.domain.job.model.CrawlOutcome
 import com.skill2career.domain.job.model.SourceType
 import org.assertj.core.api.Assertions.assertThat
@@ -46,13 +46,13 @@ class CompanyAdminIntegrationTest : KeycloakIntegrationBase() {
     }
 
     @Autowired
-    lateinit var companies: TrackedCompanyStore
+    lateinit var companies: TrackedCompanyPort
 
     @Autowired
-    lateinit var jobs: JobStore
+    lateinit var jobs: JobPort
 
     @Autowired
-    lateinit var results: CrawlResults
+    lateinit var results: CrawlResultPort
 
     private fun stripe() = companies.findByBoard(SourceType.GREENHOUSE, "stripe")!!
 

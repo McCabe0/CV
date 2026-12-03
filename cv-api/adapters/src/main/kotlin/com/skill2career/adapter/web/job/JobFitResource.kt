@@ -1,8 +1,8 @@
 package com.skill2career.adapter.web.job
 
 import com.skill2career.adapter.web.security.ownerId
-import com.skill2career.application.job.FindFitSummary
-import com.skill2career.application.job.RequestFitSummary
+import com.skill2career.application.job.port.inbound.FindFitSummaryUseCase
+import com.skill2career.application.job.port.inbound.RequestFitSummaryUseCase
 import com.skill2career.domain.job.model.FitStatus
 import com.skill2career.domain.job.model.FitSummary
 import io.swagger.v3.oas.annotations.Operation
@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/jobs/{jobId}/fit")
 @PreAuthorize("hasRole('CANDIDATE')")
 class JobFitResource(
-    private val requestFit: RequestFitSummary,
-    private val findFit: FindFitSummary,
+    private val requestFit: RequestFitSummaryUseCase,
+    private val findFit: FindFitSummaryUseCase,
 ) {
     @Operation(
         summary = "Ask why a job fits you",

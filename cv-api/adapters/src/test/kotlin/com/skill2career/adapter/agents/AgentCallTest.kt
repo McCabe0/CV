@@ -7,7 +7,7 @@ import ch.qos.logback.core.read.ListAppender
 import com.skill2career.adapter.llm.LlmRequest
 import com.skill2career.adapter.llm.LlmUnavailable
 import com.skill2career.adapter.llm.LlmUnusableAnswer
-import com.skill2career.application.cv.AgentFailure
+import com.skill2career.application.cv.exception.AgentFailure
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach

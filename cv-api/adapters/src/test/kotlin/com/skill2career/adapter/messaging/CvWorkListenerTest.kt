@@ -4,8 +4,8 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
-import com.skill2career.application.cv.AdvanceCvRequest
-import com.skill2career.application.cv.GiveUpOnCvRequest
+import com.skill2career.application.cv.port.inbound.AdvanceCvRequestUseCase
+import com.skill2career.application.cv.port.inbound.GiveUpOnCvRequestUseCase
 import com.skill2career.domain.cv.model.CvFixtures.awaitingAnswers
 import com.skill2career.domain.cv.model.CvFixtures.cv
 import com.skill2career.domain.cv.model.CvFixtures.question
@@ -28,9 +28,9 @@ import java.util.UUID
 import kotlin.test.Test
 
 class CvWorkListenerTest {
-    private val advance = mock<AdvanceCvRequest>()
+    private val advance = mock<AdvanceCvRequestUseCase>()
     private val processed = mock<ProcessedEventRepo>()
-    private val giveUp = mock<GiveUpOnCvRequest>()
+    private val giveUp = mock<GiveUpOnCvRequestUseCase>()
     private val listener = CvWorkListener(advance, processed, giveUp)
 
     private val event = UUID.randomUUID()

@@ -1,7 +1,7 @@
 package com.skill2career.adapter.messaging
 
-import com.skill2career.application.job.CrawlCompany
-import com.skill2career.application.job.RecordCrawlFailure
+import com.skill2career.application.job.port.inbound.CrawlCompanyUseCase
+import com.skill2career.application.job.port.inbound.RecordCrawlFailureUseCase
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.mockito.kotlin.any
@@ -16,9 +16,9 @@ import java.util.UUID
 import kotlin.test.Test
 
 class JobCrawlListenerTest {
-    private val crawl = mock<CrawlCompany>()
+    private val crawl = mock<CrawlCompanyUseCase>()
     private val processed = mock<ProcessedEventRepo>()
-    private val recordFailure = mock<RecordCrawlFailure>()
+    private val recordFailure = mock<RecordCrawlFailureUseCase>()
     private val listener = JobCrawlListener(crawl, processed, recordFailure)
 
     private val event = UUID.randomUUID()

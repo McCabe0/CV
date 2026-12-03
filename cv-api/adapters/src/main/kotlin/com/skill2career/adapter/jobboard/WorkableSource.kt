@@ -1,6 +1,6 @@
 package com.skill2career.adapter.jobboard
 
-import com.skill2career.application.job.JobSource
+import com.skill2career.application.job.port.outbound.JobBoardPort
 import com.skill2career.domain.job.model.JobPosting
 import com.skill2career.domain.job.model.SourceType
 import com.skill2career.domain.job.model.TrackedCompany
@@ -10,7 +10,7 @@ import tools.jackson.databind.JsonNode
 /** Workable's public widget. Its descriptions are html, only sent when asked for. */
 class WorkableSource(
     settings: JobBoardSettings = JobBoardSettings(BOARDS),
-) : JobSource {
+) : JobBoardPort {
     private val board = BoardHttp(settings)
 
     override val type = SourceType.WORKABLE

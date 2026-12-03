@@ -5,7 +5,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.skill2career.adapter.jobboard.BoardJson.answers
 import com.skill2career.adapter.jobboard.BoardJson.serves
-import com.skill2career.application.job.JobSource
+import com.skill2career.application.job.port.outbound.JobBoardPort
 import com.skill2career.domain.job.model.JobFixtures.COMPANY
 import com.skill2career.domain.job.model.JobPosting
 import com.skill2career.domain.job.model.SourceType
@@ -17,7 +17,7 @@ import kotlin.test.Test
 class LeverSourceTest : JobSourceContract() {
     override val type = SourceType.LEVER
 
-    override fun source(baseUrl: String): JobSource = LeverSource(JobBoardSettings(baseUrl))
+    override fun source(baseUrl: String): JobBoardPort = LeverSource(JobBoardSettings(baseUrl))
 
     private fun path(token: String) = "/v0/postings/$token"
 

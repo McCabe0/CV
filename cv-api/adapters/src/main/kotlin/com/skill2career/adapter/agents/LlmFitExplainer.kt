@@ -2,7 +2,7 @@ package com.skill2career.adapter.agents
 
 import com.skill2career.adapter.llm.LlmClient
 import com.skill2career.adapter.llm.LlmRequest
-import com.skill2career.application.job.FitExplainer
+import com.skill2career.application.job.port.outbound.FitExplainerPort
 import com.skill2career.domain.job.model.ListedJob
 import com.skill2career.domain.profile.model.Profile
 
@@ -13,7 +13,7 @@ import com.skill2career.domain.profile.model.Profile
  */
 class LlmFitExplainer(
     llm: LlmClient,
-) : FitExplainer {
+) : FitExplainerPort {
     private val call = AgentCall(llm)
 
     private data class Answer(

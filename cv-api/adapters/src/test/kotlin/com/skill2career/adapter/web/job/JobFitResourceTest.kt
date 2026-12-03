@@ -2,11 +2,11 @@ package com.skill2career.adapter.web.job
 
 import com.skill2career.adapter.web.ApiExceptionHandler
 import com.skill2career.adapter.web.security.SecurityConfiguration
-import com.skill2career.application.job.FindFitSummary
-import com.skill2career.application.job.FitSummaryNotFound
-import com.skill2career.application.job.JobNotFound
-import com.skill2career.application.job.RequestFitSummary
-import com.skill2career.application.profile.ProfileNotFound
+import com.skill2career.application.job.exception.FitSummaryNotFound
+import com.skill2career.application.job.exception.JobNotFound
+import com.skill2career.application.job.port.inbound.FindFitSummaryUseCase
+import com.skill2career.application.job.port.inbound.RequestFitSummaryUseCase
+import com.skill2career.application.profile.exception.ProfileNotFound
 import com.skill2career.domain.job.model.FitSummary
 import com.skill2career.domain.profile.model.OwnerId
 import org.mockito.kotlin.verifyNoInteractions
@@ -37,10 +37,10 @@ class JobFitResourceTest {
     lateinit var mockMvc: MockMvc
 
     @MockitoBean
-    lateinit var requestFit: RequestFitSummary
+    lateinit var requestFit: RequestFitSummaryUseCase
 
     @MockitoBean
-    lateinit var findFit: FindFitSummary
+    lateinit var findFit: FindFitSummaryUseCase
 
     @MockitoBean
     lateinit var jwtDecoder: JwtDecoder

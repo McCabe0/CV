@@ -6,7 +6,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.any
 import com.github.tomakehurst.wiremock.client.WireMock.anyUrl
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.github.tomakehurst.wiremock.http.Fault
-import com.skill2career.application.job.JobSource
+import com.skill2career.application.job.port.outbound.JobBoardPort
 import com.skill2career.domain.job.model.JobFixtures.COMPANY
 import com.skill2career.domain.job.model.JobPosting
 import com.skill2career.domain.job.model.SourceType
@@ -29,7 +29,7 @@ abstract class JobSourceContract {
     abstract val type: SourceType
 
     /** The reader under test, reading boards at this url. */
-    abstract fun source(baseUrl: String): JobSource
+    abstract fun source(baseUrl: String): JobBoardPort
 
     /** The board for [token] lists these postings, in its own format. A description is given as plain text. */
     abstract fun lists(

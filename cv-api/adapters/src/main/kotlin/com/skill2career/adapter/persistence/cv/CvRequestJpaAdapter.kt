@@ -7,8 +7,8 @@ import com.skill2career.adapter.persistence.AnswersConverter
 import com.skill2career.adapter.persistence.CvConverter
 import com.skill2career.adapter.persistence.QuestionsConverter
 import com.skill2career.adapter.persistence.RoundsConverter
-import com.skill2career.application.cv.CvRequestStore
-import com.skill2career.application.cv.CvRequestSummary
+import com.skill2career.application.cv.model.CvRequestSummary
+import com.skill2career.application.cv.port.outbound.CvRequestPort
 import com.skill2career.domain.cv.model.Answer
 import com.skill2career.domain.cv.model.Cv
 import com.skill2career.domain.cv.model.CvRequest
@@ -101,7 +101,7 @@ class CvRequestEntity(
 interface CvRequestJpaRepo : JpaRepository<CvRequestEntity, Long> {
     @Query(
         """
-        select new com.skill2career.application.cv.CvRequestSummary(r.id, r.status, r.jobId, r.createdAt)
+        select new com.skill2career.application.cv.model.CvRequestSummary(r.id, r.status, r.jobId, r.createdAt)
         from CvRequestEntity r
         where r.ownerId = :ownerId
         order by r.createdAt desc, r.id desc
@@ -118,7 +118,7 @@ interface CvRequestJpaRepo : JpaRepository<CvRequestEntity, Long> {
 class CvRequestJpaAdapter(
     private val repo: CvRequestJpaRepo,
     private val outbox: OutboxRepo,
-) : CvRequestStore {
+) : CvRequestPort {
     override fun save(
         request: CvRequest,
         queueWork: Boolean,

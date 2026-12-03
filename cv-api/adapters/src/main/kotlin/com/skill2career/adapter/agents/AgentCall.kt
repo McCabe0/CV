@@ -3,7 +3,7 @@ package com.skill2career.adapter.agents
 import com.skill2career.adapter.llm.LlmClient
 import com.skill2career.adapter.llm.LlmRequest
 import com.skill2career.adapter.llm.LlmUnusableAnswer
-import com.skill2career.application.cv.AgentFailure
+import com.skill2career.application.cv.exception.AgentFailure
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import tools.jackson.core.JacksonException

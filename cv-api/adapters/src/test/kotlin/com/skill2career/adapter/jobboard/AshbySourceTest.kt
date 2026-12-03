@@ -2,7 +2,7 @@ package com.skill2career.adapter.jobboard
 
 import com.skill2career.adapter.jobboard.BoardJson.answers
 import com.skill2career.adapter.jobboard.BoardJson.serves
-import com.skill2career.application.job.JobSource
+import com.skill2career.application.job.port.outbound.JobBoardPort
 import com.skill2career.domain.job.model.JobFixtures.COMPANY
 import com.skill2career.domain.job.model.JobPosting
 import com.skill2career.domain.job.model.SourceType
@@ -14,7 +14,7 @@ import kotlin.test.Test
 class AshbySourceTest : JobSourceContract() {
     override val type = SourceType.ASHBY
 
-    override fun source(baseUrl: String): JobSource = AshbySource(JobBoardSettings(baseUrl))
+    override fun source(baseUrl: String): JobBoardPort = AshbySource(JobBoardSettings(baseUrl))
 
     private fun path(token: String) = "/posting-api/job-board/$token"
 
