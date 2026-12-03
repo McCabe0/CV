@@ -1,14 +1,17 @@
 package com.skill2career.app.wiring
 
-import com.skill2career.adapter.messaging.OutboxRelay
-import com.skill2career.adapter.messaging.Topics
-import com.skill2career.adapter.persistence.cv.CvRequestJpaAdapter
-import com.skill2career.adapter.persistence.job.CrawlResultJpaAdapter
-import com.skill2career.adapter.persistence.job.FitSummaryJpaAdapter
-import com.skill2career.adapter.persistence.job.JobJpaAdapter
-import com.skill2career.adapter.persistence.job.TrackedCompanyJpaAdapter
-import com.skill2career.adapter.persistence.profile.ProfileJpaAdapter
-import com.skill2career.adapter.web.security.SecurityConfiguration
+import com.skill2career.adapter.common.messaging.Topics
+import com.skill2career.adapter.inbound.web.common.security.SecurityConfiguration
+import com.skill2career.adapter.outbound.messaging.outbox.OutboxRelay
+import com.skill2career.adapter.outbound.messaging.outbox.OutboxWriter
+import com.skill2career.adapter.outbound.persistence.cv.CvRequestPersistenceAdapter
+import com.skill2career.adapter.outbound.persistence.job.CrawlResultPersistenceAdapter
+import com.skill2career.adapter.outbound.persistence.job.FitSummaryPersistenceAdapter
+import com.skill2career.adapter.outbound.persistence.job.JobPersistenceAdapter
+import com.skill2career.adapter.outbound.persistence.job.ListedJobPersistenceAdapter
+import com.skill2career.adapter.outbound.persistence.job.TrackedCompanyPersistenceAdapter
+import com.skill2career.adapter.outbound.persistence.profile.ProfilePersistenceAdapter
+import com.skill2career.app.schedule.OutboxSchedule
 import org.apache.kafka.clients.admin.NewTopic
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.persistence.autoconfigure.EntityScan
@@ -18,7 +21,6 @@ import org.springframework.context.annotation.Import
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.kafka.config.TopicBuilder
 import org.springframework.scheduling.annotation.EnableScheduling
-import org.springframework.scheduling.annotation.Scheduled
 
 /**
  * What every role needs: the database and its outbox, kafka's topics, and security, as every role
@@ -26,16 +28,18 @@ import org.springframework.scheduling.annotation.Scheduled
  */
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
-@EntityScan("com.skill2career.adapter.persistence", "com.skill2career.adapter.messaging")
-@EnableJpaRepositories("com.skill2career.adapter.persistence", "com.skill2career.adapter.messaging")
+@EntityScan("com.skill2career.adapter")
+@EnableJpaRepositories("com.skill2career.adapter")
 @Import(
     SecurityConfiguration::class,
-    ProfileJpaAdapter::class,
-    CvRequestJpaAdapter::class,
-    TrackedCompanyJpaAdapter::class,
-    JobJpaAdapter::class,
-    CrawlResultJpaAdapter::class,
-    FitSummaryJpaAdapter::class,
+    ProfilePersistenceAdapter::class,
+    CvRequestPersistenceAdapter::class,
+    TrackedCompanyPersistenceAdapter::class,
+    JobPersistenceAdapter::class,
+    CrawlResultPersistenceAdapter::class,
+    FitSummaryPersistenceAdapter::class,
+    ListedJobPersistenceAdapter::class,
+    OutboxWriter::class,
     OutboxRelay::class,
 )
 class CommonWiring {
@@ -79,14 +83,4 @@ class CommonWiring {
             .partitions(partitions)
             .replicas(replicas)
             .build()
-}
-
-/** Sends the outbox every moment. Each instance runs one; the relay's row locks keep them apart. */
-class OutboxSchedule(
-    private val relay: OutboxRelay,
-) {
-    @Scheduled(fixedDelayString = "\${outbox.relay-delay-ms:500}")
-    fun relay() {
-        relay.relay()
-    }
 }

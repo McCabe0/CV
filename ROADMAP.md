@@ -21,8 +21,7 @@ in progress. Why each built thing is built the way it is lives in `decisions/`.
 
 ## 🚀 Product
 
-- [ ] **My CVs** — a list of past CV requests and the CVs they made, to reopen or delete. The api keeps
-  them; it serves one at a time today.
+- [x] **My CVs** — a list of past CV requests and the CVs they made, to reopen or delete (#40).
 - [ ] **Notifications** — a bell in the shared header, with an unread count, for "your questions are
   ready", "your CV is ready" and "your CV failed, try again", each linking to the request. Saved by the
   cv-worker in the same transaction as the status change; the bell polls every 30s or so. So a user can
@@ -32,6 +31,8 @@ in progress. Why each built thing is built the way it is lives in `decisions/`.
 - [ ] **Cover letter** — from the CV and a chosen job, with the same writer and critic loop.
 - [ ] **Skill-gap insights** — the skills the closest matches ask for that the profile lacks, as "learn
   these 3 to match 8 more roles".
+- [ ] **More job sources** — parked. UK aggregators (Adzuna first, then Reed) and more ATS boards, since
+  Indeed has no open API. See [the ticket](docs/tickets/more-job-sources.md).
 - [ ] **Application tracker** — Interested → Applied → Interview → Offer, on the matched jobs.
 - [ ] **Compare CV versions** — keep CVs aimed at different jobs side by side, with a diff.
 
@@ -48,6 +49,8 @@ in progress. Why each built thing is built the way it is lives in `decisions/`.
 - [ ] **Deploy** — the helm charts to a real EKS, with terraform, from the pipeline; the DORA events then
   come from the deploy job (`decisions/deploy.md`, `decisions/dora.md`).
 - [ ] **Rate limiting** — on the api or at the gateway.
+- [ ] **A kanban board** — parked. GitHub Projects, with one issue per roadmap item, so PRs move cards to
+  Done. See [the ticket](docs/tickets/github-projects-board.md).
 
 ### CV throughput
 

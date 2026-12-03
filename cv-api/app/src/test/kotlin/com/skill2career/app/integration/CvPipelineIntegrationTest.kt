@@ -9,19 +9,19 @@ import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.skill2career.app.integration.container.Containers
-import com.skill2career.application.cv.AnswerQuestions
-import com.skill2career.application.cv.CvRequestStore
-import com.skill2career.application.cv.RequestCv
-import com.skill2career.application.job.JobStore
-import com.skill2career.application.job.TrackedCompanyStore
-import com.skill2career.application.profile.ProfileStore
-import com.skill2career.domain.cv.Answer
-import com.skill2career.domain.cv.CvStatus
-import com.skill2career.domain.job.Job
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.profile.Fact
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.application.cv.port.inbound.AnswerQuestionsUseCase
+import com.skill2career.application.cv.port.inbound.RequestCvUseCase
+import com.skill2career.application.cv.port.outbound.CvRequestPort
+import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.TrackedCompanyPort
+import com.skill2career.application.profile.port.outbound.ProfilePort
+import com.skill2career.domain.cv.model.Answer
+import com.skill2career.domain.cv.model.CvStatus
+import com.skill2career.domain.job.model.Job
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.profile.model.Fact
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.apache.kafka.clients.consumer.ConsumerConfig
 import org.apache.kafka.clients.consumer.KafkaConsumer
 import org.apache.kafka.common.serialization.StringDeserializer
@@ -63,22 +63,22 @@ class CvPipelineIntegrationTest : KeycloakIntegrationBase() {
     }
 
     @Autowired
-    lateinit var profiles: ProfileStore
+    lateinit var profiles: ProfilePort
 
     @Autowired
-    lateinit var requestCv: RequestCv
+    lateinit var requestCv: RequestCvUseCase
 
     @Autowired
-    lateinit var answerQuestions: AnswerQuestions
+    lateinit var answerQuestions: AnswerQuestionsUseCase
 
     @Autowired
-    lateinit var requests: CvRequestStore
+    lateinit var requests: CvRequestPort
 
     @Autowired
-    lateinit var jobs: JobStore
+    lateinit var jobs: JobPort
 
     @Autowired
-    lateinit var companies: TrackedCompanyStore
+    lateinit var companies: TrackedCompanyPort
 
     @Test
     fun `a CV for one listed job is written aimed at that job, and keeps which job it was for`() {

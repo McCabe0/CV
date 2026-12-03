@@ -123,8 +123,8 @@ mutated.forEach { (module, pkg) ->
             // rules are checked by the resource tests' 401s and 403s, the smoke tests and ZAP.
             excludedClasses.set(
                 setOf(
-                    "com.skill2career.adapter.web.security.SecurityConfiguration*",
-                    "com.skill2career.adapter.llm.LlmClients*",
+                    "com.skill2career.adapter.inbound.web.common.security.SecurityConfiguration*",
+                    "com.skill2career.adapter.outbound.llm.LlmClientFactory*",
                 ),
             )
             // Code kotlin generates, that no test can or should kill: its null checks, its coroutines'

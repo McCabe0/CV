@@ -7,10 +7,10 @@ import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
-import com.skill2career.application.job.JobStore
-import com.skill2career.application.job.TrackedCompanyStore
-import com.skill2career.domain.job.Job
-import com.skill2career.domain.job.JobPosting
+import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.TrackedCompanyPort
+import com.skill2career.domain.job.model.Job
+import com.skill2career.domain.job.model.JobPosting
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.BeforeEach
@@ -50,10 +50,10 @@ class FitSummaryIntegrationTest : KeycloakIntegrationBase() {
     }
 
     @Autowired
-    lateinit var jobs: JobStore
+    lateinit var jobs: JobPort
 
     @Autowired
-    lateinit var companies: TrackedCompanyStore
+    lateinit var companies: TrackedCompanyPort
 
     private val json = JsonMapper.builder().build()
 

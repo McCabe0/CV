@@ -1,6 +1,6 @@
 package com.skill2career.app.integration
 
-import com.skill2career.application.cv.CvRequestStore
+import com.skill2career.application.cv.port.outbound.CvRequestPort
 import org.springframework.beans.factory.annotation.Autowired
 import tools.jackson.databind.json.JsonMapper
 import kotlin.test.Test
@@ -11,7 +11,7 @@ import kotlin.test.Test
  */
 class MyCvsIntegrationTest : KeycloakIntegrationBase() {
     @Autowired
-    lateinit var requests: CvRequestStore
+    lateinit var requests: CvRequestPort
 
     private val json = JsonMapper.builder().build()
 
