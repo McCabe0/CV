@@ -28,9 +28,10 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 # Only node runs here, so the image's package managers, and their vulnerabilities, are left out.
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
-# Fixed in alpine, not yet in the base image: CVE-2026-4738 (zlib, critical) and CVE-2026-95691, -95692,
-# -88823 and -107496 (openssl, high). Goes once dependabot moves the base image to one that has them.
-RUN apk upgrade --no-cache zlib libssl3 libcrypto3
+# Fixed in alpine, not yet in the base image: CVE-2026-4738 (zlib, critical), CVE-2026-95691, -95692,
+# -88823, -107496, -124709, -107493, -107494, -121482 and -84786 (openssl, high), and CVE-2026-140044
+# (busybox, high). Goes once dependabot moves the base image to one that has them.
+RUN apk upgrade --no-cache zlib libssl3 libcrypto3 busybox busybox-binsh ssl_client
 
 RUN addgroup --gid 2000 --system appgroup && \
     adduser --uid 2000 --system appuser -G appgroup

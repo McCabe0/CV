@@ -54,6 +54,12 @@ Five openssl highs have no fix yet. They fail nothing, and the job's summary lis
 in 11.0.29. Boot's `tomcat.version` is set to 11.0.29 in `cv-api/build.gradle.kts` until boot brings it.
 11.0.29 then has its own critical, CVE-2026-133325, fixed in 11.0.30, which is not on maven central yet,
 so `ci/cve/grype.yaml` accepts it for 11.0.29 only, to look at again on 2026-12-03.
+On 2026-12-03 11.0.30 was still not on maven central, so the date moved to 2026-12-10.
+
+2026-12-03: the nightly scan found openssl 3.5.9-r1 (five highs, fixed in 3.5.9-r2 and 3.5.10-r0) and busybox
+1.37.0-r31 (CVE-2026-140044, high, fixed in r32) in every image. The ui already upgraded openssl by name,
+but its images were built before alpine had the fix, and the nightly scans the newest images without
+building them again. Both Dockerfiles now upgrade openssl and busybox by name.
 
 ## costs
 - a new vulnerability can fail a push that has nothing to do with it. That is correct, but it will happen.
