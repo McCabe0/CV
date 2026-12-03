@@ -36,6 +36,7 @@ describe('apiClient', () => {
       certifications: [],
       languages: [],
       workHistory: [],
+      educationHistory: [],
     }
 
     await apiClient('access-token', { fetch }).PUT('/profile', { body })
