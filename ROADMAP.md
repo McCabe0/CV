@@ -46,6 +46,9 @@ in progress. Why each built thing is built the way it is lives in `decisions/`.
 
 - [ ] **Ollama as a local LLM provider** — free and private, chosen by `llm.provider=ollama`. See
   [the ticket](docs/tickets/ollama-llm-provider.md).
+- [ ] **Beta hosting** — chosen, not started. The whole stack on one Oracle Cloud Always Free server, under
+  k3s with our helm charts, on a free DuckDNS name with Let's Encrypt. Free, for beta testers. See
+  [the ticket](docs/tickets/beta-hosting-oracle.md).
 - [ ] **Deploy** — the helm charts to a real EKS, with terraform, from the pipeline; the DORA events then
   come from the deploy job (`decisions/deploy.md`, `decisions/dora.md`).
 - [ ] **Rate limiting** — on the api or at the gateway.
