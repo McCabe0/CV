@@ -1,6 +1,6 @@
 package com.skill2career.application.cv.service
 
-import com.skill2career.application.cv.exception.AgentFailure
+import com.skill2career.application.common.exception.AgentFailure
 import com.skill2career.application.cv.exception.CvRequestNotFound
 import com.skill2career.application.cv.model.Brief
 import com.skill2career.application.cv.port.inbound.AdvanceCvRequestUseCase
@@ -9,7 +9,7 @@ import com.skill2career.application.cv.port.outbound.CriticPort
 import com.skill2career.application.cv.port.outbound.CvRequestPort
 import com.skill2career.application.cv.port.outbound.InterviewerPort
 import com.skill2career.application.cv.port.outbound.WriterPort
-import com.skill2career.application.job.service.ListedJobFinder
+import com.skill2career.application.job.port.outbound.ListedJobPort
 import com.skill2career.application.profile.port.outbound.ProfilePort
 import com.skill2career.domain.cv.model.CvRequest
 import com.skill2career.domain.cv.model.CvStatus
@@ -25,7 +25,7 @@ class CvWritingService(
     private val interviewer: InterviewerPort,
     private val writer: WriterPort,
     private val critic: CriticPort,
-    private val jobs: ListedJobFinder,
+    private val jobs: ListedJobPort,
 ) : AdvanceCvRequestUseCase,
     GiveUpOnCvRequestUseCase {
     override fun advance(id: Long): CvRequest {

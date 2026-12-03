@@ -1,6 +1,6 @@
 package com.skill2career.application.job.service
 
-import com.skill2career.application.cv.exception.AgentFailure
+import com.skill2career.application.common.exception.AgentFailure
 import com.skill2career.application.job.exception.FitSummaryNotFound
 import com.skill2career.application.job.port.inbound.GiveUpOnFitSummaryUseCase
 import com.skill2career.application.job.port.inbound.WriteFitSummaryUseCase

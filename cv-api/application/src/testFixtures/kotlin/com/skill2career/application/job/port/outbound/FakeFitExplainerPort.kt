@@ -1,6 +1,6 @@
 package com.skill2career.application.job.port.outbound
 
-import com.skill2career.application.cv.exception.AgentFailure
+import com.skill2career.application.common.exception.AgentFailure
 import com.skill2career.domain.job.model.ListedJob
 import com.skill2career.domain.profile.model.Profile
 

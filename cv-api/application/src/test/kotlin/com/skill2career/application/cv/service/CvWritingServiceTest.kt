@@ -1,6 +1,6 @@
 package com.skill2career.application.cv.service
 
-import com.skill2career.application.cv.exception.AgentFailure
+import com.skill2career.application.common.exception.AgentFailure
 import com.skill2career.application.cv.exception.CvRequestNotFound
 import com.skill2career.application.cv.model.Brief
 import com.skill2career.application.cv.port.outbound.CriticPort
@@ -9,8 +9,9 @@ import com.skill2career.application.cv.port.outbound.FakeCvRequestPort
 import com.skill2career.application.cv.port.outbound.InterviewerPort
 import com.skill2career.application.cv.port.outbound.WriterPort
 import com.skill2career.application.job.port.outbound.FakeJobPort
+import com.skill2career.application.job.port.outbound.FakeListedJobPort
 import com.skill2career.application.job.port.outbound.FakeTrackedCompanyPort
-import com.skill2career.application.job.service.ListedJobFinder
+import com.skill2career.application.job.port.outbound.ListedJobPort
 import com.skill2career.application.profile.port.outbound.FakeProfilePort
 import com.skill2career.application.profile.port.outbound.ProfilePort
 import com.skill2career.domain.cv.model.CvFixtures.awaitingAnswers
@@ -41,7 +42,7 @@ private fun writingService(
     interviewer: InterviewerPort = InterviewerPort { emptyList() },
     writer: WriterPort = WriterPort { error("not written in this test") },
     critic: CriticPort = CriticPort { _, _ -> error("not reviewed in this test") },
-    jobs: ListedJobFinder = ListedJobFinder(FakeJobPort(), FakeTrackedCompanyPort()),
+    jobs: ListedJobPort = FakeListedJobPort(FakeJobPort(), FakeTrackedCompanyPort()),
 ) = CvWritingService(requests, profiles, interviewer, writer, critic, jobs)
 
 class CvWritingServiceTest {
@@ -173,7 +174,7 @@ class CvWritingServiceTest {
         private val profiles = FakeProfilePort().apply { save(profile()) }
         private val requests = FakeCvRequestPort()
         private val jobs = FakeJobPort()
-        private val listedJobs = ListedJobFinder(jobs, FakeTrackedCompanyPort(COMPANY))
+        private val listedJobs = FakeListedJobPort(jobs, FakeTrackedCompanyPort(COMPANY))
 
         /** A writer that numbers its drafts, and keeps every brief it was given. */
         private val briefs = mutableListOf<Brief>()

@@ -1,8 +1,8 @@
 package com.skill2career.app.wiring
 
-import com.skill2career.adapter.messaging.CrawlScheduler
-import com.skill2career.adapter.messaging.JobCrawlListener
-import com.skill2career.adapter.messaging.PostgresCrawlRuns
+import com.skill2career.adapter.inbound.messaging.JobCrawlListener
+import com.skill2career.adapter.inbound.scheduler.CrawlScheduler
+import com.skill2career.adapter.outbound.persistence.job.CrawlRunPersistenceAdapter
 import com.skill2career.app.role.AppRole
 import com.skill2career.app.role.ConditionalOnRole
 import com.skill2career.application.job.port.outbound.CrawlQueuePort
@@ -24,7 +24,7 @@ import java.time.Clock
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnRole(AppRole.JOB_WORKER)
-@Import(JobBoardWiring::class, JobCrawlListener::class, CrawlScheduler::class, PostgresCrawlRuns::class)
+@Import(JobBoardWiring::class, JobCrawlListener::class, CrawlScheduler::class, CrawlRunPersistenceAdapter::class)
 class JobWorkerWiring {
     @Bean
     fun crawlService(

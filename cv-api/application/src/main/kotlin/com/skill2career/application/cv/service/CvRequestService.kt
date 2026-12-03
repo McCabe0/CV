@@ -11,7 +11,7 @@ import com.skill2career.application.cv.port.inbound.RequestCvUseCase
 import com.skill2career.application.cv.port.outbound.CvRequestPort
 import com.skill2career.application.job.exception.JobNotFound
 import com.skill2career.application.job.port.outbound.JobPort
-import com.skill2career.application.job.service.ListedJobFinder
+import com.skill2career.application.job.port.outbound.ListedJobPort
 import com.skill2career.application.profile.exception.ProfileNotFound
 import com.skill2career.application.profile.port.outbound.ProfilePort
 import com.skill2career.domain.cv.model.Answer
@@ -24,7 +24,7 @@ class CvRequestService(
     private val requests: CvRequestPort,
     private val profiles: ProfilePort,
     private val jobs: JobPort,
-    private val listedJobs: ListedJobFinder,
+    private val listedJobs: ListedJobPort,
 ) : RequestCvUseCase,
     FindCvRequestUseCase,
     ListCvRequestsUseCase,

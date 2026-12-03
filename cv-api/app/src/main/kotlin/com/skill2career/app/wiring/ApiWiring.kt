@@ -1,14 +1,17 @@
 package com.skill2career.app.wiring
 
-import com.skill2career.adapter.messaging.CvProgressListener
-import com.skill2career.adapter.persistence.job.PostgresJobIndex
-import com.skill2career.adapter.web.ApiExceptionHandler
-import com.skill2career.adapter.web.admin.CompanyAdminResource
-import com.skill2career.adapter.web.cv.CvRequestResource
-import com.skill2career.adapter.web.cv.ProgressStreams
-import com.skill2career.adapter.web.job.JobFitResource
-import com.skill2career.adapter.web.job.JobMatchResource
-import com.skill2career.adapter.web.profile.ProfileResource
+import com.skill2career.adapter.inbound.messaging.CvProgressListener
+import com.skill2career.adapter.inbound.web.admin.CompanyAdminController
+import com.skill2career.adapter.inbound.web.common.ApiExceptionHandler
+import com.skill2career.adapter.inbound.web.cv.CvRequestController
+import com.skill2career.adapter.inbound.web.cv.CvRequestExceptionHandler
+import com.skill2career.adapter.inbound.web.cv.ProgressStreams
+import com.skill2career.adapter.inbound.web.job.JobFitController
+import com.skill2career.adapter.inbound.web.job.JobMatchController
+import com.skill2career.adapter.inbound.web.job.JobSearchController
+import com.skill2career.adapter.inbound.web.profile.ProfileController
+import com.skill2career.adapter.inbound.web.profile.ProfileExceptionHandler
+import com.skill2career.adapter.outbound.persistence.job.JobIndexPersistenceAdapter
 import com.skill2career.app.role.AppRole
 import com.skill2career.app.role.ConditionalOnRole
 import com.skill2career.application.cv.port.outbound.CvRequestPort
@@ -19,11 +22,11 @@ import com.skill2career.application.job.port.outbound.FitSummaryPort
 import com.skill2career.application.job.port.outbound.JobBoardPort
 import com.skill2career.application.job.port.outbound.JobIndexPort
 import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.ListedJobPort
 import com.skill2career.application.job.port.outbound.TrackedCompanyPort
 import com.skill2career.application.job.service.CompanyAdminService
 import com.skill2career.application.job.service.FitSummaryService
 import com.skill2career.application.job.service.JobMatchService
-import com.skill2career.application.job.service.ListedJobFinder
 import com.skill2career.application.profile.port.outbound.ProfilePort
 import com.skill2career.application.profile.service.ProfileService
 import org.springframework.context.annotation.Bean
@@ -38,14 +41,17 @@ import java.time.Clock
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnRole(AppRole.API)
 @Import(
-    ProfileResource::class,
-    CvRequestResource::class,
+    ProfileController::class,
+    ProfileExceptionHandler::class,
+    CvRequestController::class,
+    CvRequestExceptionHandler::class,
     ProgressStreams::class,
     CvProgressListener::class,
-    JobMatchResource::class,
-    JobFitResource::class,
-    PostgresJobIndex::class,
-    CompanyAdminResource::class,
+    JobMatchController::class,
+    JobSearchController::class,
+    JobFitController::class,
+    JobIndexPersistenceAdapter::class,
+    CompanyAdminController::class,
     JobBoardWiring::class,
     ApiExceptionHandler::class,
 )
@@ -68,8 +74,8 @@ class ApiWiring {
         requests: CvRequestPort,
         profiles: ProfilePort,
         jobs: JobPort,
-        companies: TrackedCompanyPort,
-    ): CvRequestService = CvRequestService(requests, profiles, jobs, ListedJobFinder(jobs, companies))
+        listedJobs: ListedJobPort,
+    ): CvRequestService = CvRequestService(requests, profiles, jobs, listedJobs)
 
     @Bean
     fun jobMatchService(

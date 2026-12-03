@@ -1,11 +1,11 @@
 package com.skill2career.app.wiring
 
-import com.skill2career.adapter.jobboard.AshbySource
-import com.skill2career.adapter.jobboard.GreenhouseSource
-import com.skill2career.adapter.jobboard.JobBoardSettings
-import com.skill2career.adapter.jobboard.LeverSource
-import com.skill2career.adapter.jobboard.WorkableSource
-import com.skill2career.adapter.messaging.OutboxCrawlQueue
+import com.skill2career.adapter.outbound.jobboard.AshbyBoard
+import com.skill2career.adapter.outbound.jobboard.GreenhouseBoard
+import com.skill2career.adapter.outbound.jobboard.LeverBoard
+import com.skill2career.adapter.outbound.jobboard.WorkableBoard
+import com.skill2career.adapter.outbound.jobboard.config.JobBoardSettings
+import com.skill2career.adapter.outbound.messaging.outbox.OutboxCrawlQueue
 import com.skill2career.application.job.port.outbound.JobBoardPort
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
@@ -26,21 +26,21 @@ class JobBoardWiring {
 
     @Bean
     fun greenhouse(
-        @Value("\${jobs.boards.greenhouse-url:${GreenhouseSource.BOARDS}}") url: String,
-    ): JobBoardPort = GreenhouseSource(JobBoardSettings(url))
+        @Value("\${jobs.boards.greenhouse-url:${GreenhouseBoard.BOARDS}}") url: String,
+    ): JobBoardPort = GreenhouseBoard(JobBoardSettings(url))
 
     @Bean
     fun lever(
-        @Value("\${jobs.boards.lever-url:${LeverSource.BOARDS}}") url: String,
-    ): JobBoardPort = LeverSource(JobBoardSettings(url))
+        @Value("\${jobs.boards.lever-url:${LeverBoard.BOARDS}}") url: String,
+    ): JobBoardPort = LeverBoard(JobBoardSettings(url))
 
     @Bean
     fun ashby(
-        @Value("\${jobs.boards.ashby-url:${AshbySource.BOARDS}}") url: String,
-    ): JobBoardPort = AshbySource(JobBoardSettings(url))
+        @Value("\${jobs.boards.ashby-url:${AshbyBoard.BOARDS}}") url: String,
+    ): JobBoardPort = AshbyBoard(JobBoardSettings(url))
 
     @Bean
     fun workable(
-        @Value("\${jobs.boards.workable-url:${WorkableSource.BOARDS}}") url: String,
-    ): JobBoardPort = WorkableSource(JobBoardSettings(url))
+        @Value("\${jobs.boards.workable-url:${WorkableBoard.BOARDS}}") url: String,
+    ): JobBoardPort = WorkableBoard(JobBoardSettings(url))
 }

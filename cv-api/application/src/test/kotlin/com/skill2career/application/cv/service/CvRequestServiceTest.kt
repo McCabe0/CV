@@ -7,10 +7,11 @@ import com.skill2career.application.cv.port.outbound.CvRequestPort
 import com.skill2career.application.cv.port.outbound.FakeCvRequestPort
 import com.skill2career.application.job.exception.JobNotFound
 import com.skill2career.application.job.port.outbound.FakeJobPort
+import com.skill2career.application.job.port.outbound.FakeListedJobPort
 import com.skill2career.application.job.port.outbound.FakeTrackedCompanyPort
 import com.skill2career.application.job.port.outbound.JobPort
+import com.skill2career.application.job.port.outbound.ListedJobPort
 import com.skill2career.application.job.port.outbound.TrackedCompanyPort
-import com.skill2career.application.job.service.ListedJobFinder
 import com.skill2career.application.profile.exception.ProfileNotFound
 import com.skill2career.application.profile.port.outbound.FakeProfilePort
 import com.skill2career.application.profile.port.outbound.ProfilePort
@@ -41,7 +42,7 @@ private fun requestService(
     profiles: ProfilePort = FakeProfilePort(),
     jobs: JobPort = FakeJobPort(),
     companies: TrackedCompanyPort = FakeTrackedCompanyPort(),
-) = CvRequestService(requests, profiles, jobs, ListedJobFinder(jobs, companies))
+) = CvRequestService(requests, profiles, jobs, FakeListedJobPort(jobs, companies))
 
 class CvRequestServiceTest {
     @Nested

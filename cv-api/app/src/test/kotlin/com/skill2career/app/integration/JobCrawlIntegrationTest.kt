@@ -7,7 +7,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
-import com.skill2career.adapter.messaging.CrawlScheduler
+import com.skill2career.adapter.inbound.scheduler.CrawlScheduler
 import com.skill2career.application.job.port.outbound.CrawlQueuePort
 import com.skill2career.application.job.port.outbound.CrawlResultPort
 import com.skill2career.application.job.port.outbound.JobPort
