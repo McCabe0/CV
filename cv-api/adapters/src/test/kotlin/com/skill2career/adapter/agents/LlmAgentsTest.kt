@@ -1,19 +1,19 @@
 package com.skill2career.adapter.agents
 
 import com.skill2career.application.cv.Brief
-import com.skill2career.domain.cv.CvFixtures.cv
-import com.skill2career.domain.cv.CvFixtures.rejected
-import com.skill2career.domain.cv.CvRole
-import com.skill2career.domain.cv.Issue
-import com.skill2career.domain.cv.IssueKind
-import com.skill2career.domain.cv.Question
-import com.skill2career.domain.cv.Review
-import com.skill2career.domain.cv.Round
-import com.skill2career.domain.job.JobFixtures.job
-import com.skill2career.domain.job.JobFixtures.posting
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.profile.Fact
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.cv.model.CvFixtures.cv
+import com.skill2career.domain.cv.model.CvFixtures.rejected
+import com.skill2career.domain.cv.model.CvRole
+import com.skill2career.domain.cv.model.Issue
+import com.skill2career.domain.cv.model.IssueKind
+import com.skill2career.domain.cv.model.Question
+import com.skill2career.domain.cv.model.Review
+import com.skill2career.domain.cv.model.Round
+import com.skill2career.domain.job.model.JobFixtures.job
+import com.skill2career.domain.job.model.JobFixtures.posting
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.profile.model.Fact
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.assertj.core.api.Assertions.assertThat
 import kotlin.test.Test
 

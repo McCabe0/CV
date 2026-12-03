@@ -1,11 +1,11 @@
 package com.skill2career.application.cv
 
 import com.skill2career.application.profile.InMemoryProfileStore
-import com.skill2career.domain.cv.CvFixtures.question
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvStatus
-import com.skill2career.domain.profile.ProfileFixtures.OWNER
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.cv.model.CvFixtures.question
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvStatus
+import com.skill2career.domain.profile.model.ProfileFixtures.OWNER
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.assertj.core.api.Assertions.assertThat
 import kotlin.test.Test
 

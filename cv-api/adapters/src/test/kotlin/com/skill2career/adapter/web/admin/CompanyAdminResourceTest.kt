@@ -12,10 +12,10 @@ import com.skill2career.application.job.ListCompanies
 import com.skill2career.application.job.StopTracking
 import com.skill2career.application.job.TrackCompany
 import com.skill2career.application.job.TrackedCompanyNotFound
-import com.skill2career.domain.job.CrawlOutcome
-import com.skill2career.domain.job.CrawlResult
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.CrawlOutcome
+import com.skill2career.domain.job.model.CrawlResult
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions

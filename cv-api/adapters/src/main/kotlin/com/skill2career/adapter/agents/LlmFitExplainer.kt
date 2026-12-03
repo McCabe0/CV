@@ -3,8 +3,8 @@ package com.skill2career.adapter.agents
 import com.skill2career.adapter.llm.LlmClient
 import com.skill2career.adapter.llm.LlmRequest
 import com.skill2career.application.job.FitExplainer
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.profile.Profile
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.profile.model.Profile
 
 /**
  * Why a job fits a candidate, as an LLM says it: their profile against the job. The job's words are

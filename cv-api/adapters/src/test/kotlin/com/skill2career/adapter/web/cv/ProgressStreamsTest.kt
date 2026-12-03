@@ -1,12 +1,12 @@
 package com.skill2career.adapter.web.cv
 
 import com.skill2career.application.cv.InMemoryCvRequestStore
-import com.skill2career.domain.cv.CvFixtures.awaitingAnswers
-import com.skill2career.domain.cv.CvFixtures.cv
-import com.skill2career.domain.cv.CvFixtures.review
-import com.skill2career.domain.cv.CvFixtures.writing
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.Round
+import com.skill2career.domain.cv.model.CvFixtures.awaitingAnswers
+import com.skill2career.domain.cv.model.CvFixtures.cv
+import com.skill2career.domain.cv.model.CvFixtures.review
+import com.skill2career.domain.cv.model.CvFixtures.writing
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.Round
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter

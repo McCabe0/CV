@@ -4,15 +4,16 @@ import com.skill2career.application.job.InMemoryJobStore
 import com.skill2career.application.job.InMemoryTrackedCompanyStore
 import com.skill2career.application.job.ListedJobs
 import com.skill2career.application.profile.InMemoryProfileStore
-import com.skill2career.domain.cv.CvFixtures.awaitingAnswers
-import com.skill2career.domain.cv.CvFixtures.cv
-import com.skill2career.domain.cv.CvFixtures.question
-import com.skill2career.domain.cv.CvFixtures.review
-import com.skill2career.domain.cv.CvFixtures.writing
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvStatus
-import com.skill2career.domain.profile.ProfileFixtures.OWNER
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.cv.model.CvFixtures.awaitingAnswers
+import com.skill2career.domain.cv.model.CvFixtures.cv
+import com.skill2career.domain.cv.model.CvFixtures.question
+import com.skill2career.domain.cv.model.CvFixtures.review
+import com.skill2career.domain.cv.model.CvFixtures.writing
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvStatus
+import com.skill2career.domain.cv.model.Question
+import com.skill2career.domain.profile.model.ProfileFixtures.OWNER
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.assertj.core.api.Assertions.assertThat
 import kotlin.test.Test
 
@@ -23,7 +24,7 @@ class AdvanceCvRequestTest {
 
     private fun advance(
         id: Long,
-        questions: List<com.skill2career.domain.cv.Question> = emptyList(),
+        questions: List<Question> = emptyList(),
     ) = AdvanceCvRequest(
         InterviewCandidate(requests, profiles) { questions },
         WriteCv(

@@ -6,14 +6,14 @@ import com.skill2career.application.cv.Brief
 import com.skill2career.application.cv.Critic
 import com.skill2career.application.cv.Interviewer
 import com.skill2career.application.cv.Writer
-import com.skill2career.domain.cv.Cv
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvRole
-import com.skill2career.domain.cv.Issue
-import com.skill2career.domain.cv.IssueKind
-import com.skill2career.domain.cv.Question
-import com.skill2career.domain.cv.Review
-import com.skill2career.domain.profile.Profile
+import com.skill2career.domain.cv.model.Cv
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvRole
+import com.skill2career.domain.cv.model.Issue
+import com.skill2career.domain.cv.model.IssueKind
+import com.skill2career.domain.cv.model.Question
+import com.skill2career.domain.cv.model.Review
+import com.skill2career.domain.profile.model.Profile
 
 // The agents, each an LLM with one job. The prompts are built each time from the profile, the answers
 // and the last review, so there is no stored prompt to go stale. See decisions/agents.md.

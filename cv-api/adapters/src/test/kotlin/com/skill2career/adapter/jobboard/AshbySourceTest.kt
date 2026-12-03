@@ -3,10 +3,10 @@ package com.skill2career.adapter.jobboard
 import com.skill2career.adapter.jobboard.BoardJson.answers
 import com.skill2career.adapter.jobboard.BoardJson.serves
 import com.skill2career.application.job.JobSource
-import com.skill2career.domain.job.JobFixtures.COMPANY
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.Workplace
+import com.skill2career.domain.job.model.JobFixtures.COMPANY
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.Workplace
 import org.assertj.core.api.Assertions.assertThat
 import kotlin.test.Test
 

@@ -1,9 +1,9 @@
 package com.skill2career.application.job
 
-import com.skill2career.domain.job.CrawlResult
-import com.skill2career.domain.job.Jobs
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.CrawlResult
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
+import com.skill2career.domain.job.service.JobReconciler
 import java.time.Clock
 
 // What an admin does with the tracked companies, in the admin zone. See decisions/jobs.md.
@@ -15,7 +15,6 @@ data class CompanyHealth(
     val lastCrawl: CrawlResult?,
 )
 
-/** Every company, tracked or not, with its health: the tracked ones first, each group by name. */
 class ListCompanies(
     private val companies: TrackedCompanyStore,
     private val jobs: JobStore,
@@ -31,11 +30,6 @@ class ListCompanies(
     }
 }
 
-/**
- * Tracks a company's board, once it answers, so a wrong token is refused rather than failing every day,
- * and queues its first crawl at once. A board tracked before, then stopped, is tracked again under the
- * name given now, so its jobs and history stay with it. Saving and queueing belong in one transaction.
- */
 class TrackCompany(
     private val companies: TrackedCompanyStore,
     sources: List<JobSource>,
@@ -57,10 +51,6 @@ class TrackCompany(
     }
 }
 
-/**
- * Stops tracking a company: it is no longer crawled, and its live jobs are closed at once, so nobody is
- * matched to them. The company and its jobs are kept, so CVs and summaries for them still have them.
- */
 class StopTracking(
     private val companies: TrackedCompanyStore,
     private val jobs: JobStore,
@@ -70,7 +60,7 @@ class StopTracking(
         val company = companies.find(id) ?: throw TrackedCompanyNotFound(id)
         if (!company.tracked) return company
         val now = clock.instant()
-        val closed = Jobs.close(jobs.forCompany(id), now)
+        val closed = JobReconciler.close(jobs.forCompany(id), now)
         if (closed.isNotEmpty()) jobs.saveAll(closed)
         return companies.save(company.untracked(now))
     }

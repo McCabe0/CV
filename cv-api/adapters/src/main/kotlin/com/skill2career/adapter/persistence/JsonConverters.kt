@@ -1,12 +1,12 @@
 package com.skill2career.adapter.persistence
 
-import com.skill2career.domain.cv.Answer
-import com.skill2career.domain.cv.Cv
-import com.skill2career.domain.cv.Question
-import com.skill2career.domain.cv.Round
-import com.skill2career.domain.profile.Education
-import com.skill2career.domain.profile.Fact
-import com.skill2career.domain.profile.WorkExperience
+import com.skill2career.domain.cv.model.Answer
+import com.skill2career.domain.cv.model.Cv
+import com.skill2career.domain.cv.model.Question
+import com.skill2career.domain.cv.model.Round
+import com.skill2career.domain.profile.model.Education
+import com.skill2career.domain.profile.model.Fact
+import com.skill2career.domain.profile.model.WorkExperience
 import jakarta.persistence.AttributeConverter
 import jakarta.persistence.Converter
 import tools.jackson.core.type.TypeReference

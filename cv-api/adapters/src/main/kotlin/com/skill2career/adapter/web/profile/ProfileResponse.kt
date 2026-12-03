@@ -1,8 +1,8 @@
 package com.skill2career.adapter.web.profile
 
-import com.skill2career.domain.profile.Education
-import com.skill2career.domain.profile.Profile
-import com.skill2career.domain.profile.WorkExperience
+import com.skill2career.domain.profile.model.Education
+import com.skill2career.domain.profile.model.Profile
+import com.skill2career.domain.profile.model.WorkExperience
 
 data class ProfileResponse(
     val id: Long,

@@ -1,14 +1,14 @@
 package com.skill2career.application.cv
 
 import com.skill2career.application.profile.InMemoryProfileStore
-import com.skill2career.domain.cv.Answer
-import com.skill2career.domain.cv.CvFixtures.awaitingAnswers
-import com.skill2career.domain.cv.CvFixtures.question
-import com.skill2career.domain.cv.CvStatus
-import com.skill2career.domain.profile.Fact
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.ProfileFixtures.OWNER
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.cv.model.Answer
+import com.skill2career.domain.cv.model.CvFixtures.awaitingAnswers
+import com.skill2career.domain.cv.model.CvFixtures.question
+import com.skill2career.domain.cv.model.CvStatus
+import com.skill2career.domain.profile.model.Fact
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.ProfileFixtures.OWNER
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import kotlin.test.Test

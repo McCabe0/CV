@@ -1,6 +1,6 @@
 package com.skill2career.adapter.web.security
 
-import com.skill2career.domain.profile.OwnerId
+import com.skill2career.domain.profile.model.OwnerId
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.springframework.security.access.AccessDeniedException

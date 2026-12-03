@@ -1,8 +1,8 @@
 package com.skill2career.adapter.web.cv
 
 import com.skill2career.application.cv.CvRequestStore
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvStatus
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvStatus
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter

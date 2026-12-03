@@ -1,9 +1,9 @@
 package com.skill2career.adapter.jobboard
 
 import com.skill2career.application.job.JobSource
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
 
 /** Ashby's public job board. It can hold jobs the company has not listed, which are left out. */
 class AshbySource(

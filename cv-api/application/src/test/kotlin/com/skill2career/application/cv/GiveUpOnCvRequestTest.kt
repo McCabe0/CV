@@ -1,12 +1,12 @@
 package com.skill2career.application.cv
 
-import com.skill2career.domain.cv.CvFixtures.cv
-import com.skill2career.domain.cv.CvFixtures.review
-import com.skill2career.domain.cv.CvFixtures.writing
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvStatus
-import com.skill2career.domain.cv.Round
-import com.skill2career.domain.profile.ProfileFixtures.OWNER
+import com.skill2career.domain.cv.model.CvFixtures.cv
+import com.skill2career.domain.cv.model.CvFixtures.review
+import com.skill2career.domain.cv.model.CvFixtures.writing
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvStatus
+import com.skill2career.domain.cv.model.Round
+import com.skill2career.domain.profile.model.ProfileFixtures.OWNER
 import org.assertj.core.api.Assertions.assertThat
 import kotlin.test.Test
 

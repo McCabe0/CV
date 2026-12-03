@@ -1,12 +1,12 @@
 package com.skill2career.application.job
 
-import com.skill2career.domain.job.CrawlOutcome
-import com.skill2career.domain.job.CrawlResult
-import com.skill2career.domain.job.JobFixtures.COMPANY
-import com.skill2career.domain.job.JobFixtures.job
-import com.skill2career.domain.job.JobFixtures.posting
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.CrawlOutcome
+import com.skill2career.domain.job.model.CrawlResult
+import com.skill2career.domain.job.model.JobFixtures.COMPANY
+import com.skill2career.domain.job.model.JobFixtures.job
+import com.skill2career.domain.job.model.JobFixtures.posting
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import java.time.Clock

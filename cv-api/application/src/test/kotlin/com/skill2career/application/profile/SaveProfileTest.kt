@@ -1,8 +1,8 @@
 package com.skill2career.application.profile
 
-import com.skill2career.domain.profile.Fact
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.profile.model.Fact
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.assertj.core.api.Assertions.assertThat
 import kotlin.test.Test
 

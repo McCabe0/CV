@@ -2,9 +2,9 @@ package com.skill2career.app.integration
 
 import com.skill2career.application.job.JobStore
 import com.skill2career.application.job.TrackedCompanyStore
-import com.skill2career.domain.job.Job
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.job.Workplace
+import com.skill2career.domain.job.model.Job
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.job.model.Workplace
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.Instant
 import kotlin.test.Test

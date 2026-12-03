@@ -8,8 +8,8 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.skill2career.application.job.CrawlResults
 import com.skill2career.application.job.JobStore
 import com.skill2career.application.job.TrackedCompanyStore
-import com.skill2career.domain.job.CrawlOutcome
-import com.skill2career.domain.job.SourceType
+import com.skill2career.domain.job.model.CrawlOutcome
+import com.skill2career.domain.job.model.SourceType
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await
 import org.springframework.beans.factory.annotation.Autowired

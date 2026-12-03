@@ -1,12 +1,12 @@
 package com.skill2career.application.job
 
-import com.skill2career.domain.job.CrawlResult
-import com.skill2career.domain.job.Job
-import com.skill2career.domain.job.JobFilter
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.CrawlResult
+import com.skill2career.domain.job.model.Job
+import com.skill2career.domain.job.model.JobFilter
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
 import java.time.LocalDate
 
 // The driven ports the crawl and matching need. Adapters implement them.

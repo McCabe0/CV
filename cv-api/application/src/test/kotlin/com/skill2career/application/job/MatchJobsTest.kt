@@ -2,14 +2,14 @@ package com.skill2career.application.job
 
 import com.skill2career.application.profile.InMemoryProfileStore
 import com.skill2career.application.profile.ProfileNotFound
-import com.skill2career.domain.job.JobFilter
-import com.skill2career.domain.job.JobFixtures.job
-import com.skill2career.domain.job.JobFixtures.posting
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.job.Workplace
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.ProfileFixtures.OWNER
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.job.model.JobFilter
+import com.skill2career.domain.job.model.JobFixtures.job
+import com.skill2career.domain.job.model.JobFixtures.posting
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.job.model.Workplace
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.ProfileFixtures.OWNER
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import kotlin.test.Test

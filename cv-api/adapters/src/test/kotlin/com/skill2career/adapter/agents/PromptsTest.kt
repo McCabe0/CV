@@ -1,14 +1,14 @@
 package com.skill2career.adapter.agents
 
-import com.skill2career.domain.cv.Cv
-import com.skill2career.domain.cv.CvRole
-import com.skill2career.domain.profile.Contact
-import com.skill2career.domain.profile.Education
-import com.skill2career.domain.profile.Fact
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.Profile
-import com.skill2career.domain.profile.Skills
-import com.skill2career.domain.profile.WorkExperience
+import com.skill2career.domain.cv.model.Cv
+import com.skill2career.domain.cv.model.CvRole
+import com.skill2career.domain.profile.model.Contact
+import com.skill2career.domain.profile.model.Education
+import com.skill2career.domain.profile.model.Fact
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.Profile
+import com.skill2career.domain.profile.model.Skills
+import com.skill2career.domain.profile.model.WorkExperience
 import org.assertj.core.api.Assertions.assertThat
 import kotlin.test.Test
 

@@ -3,8 +3,8 @@ package com.skill2career.adapter.web.job
 import com.skill2career.adapter.web.security.ownerId
 import com.skill2career.application.job.FindFitSummary
 import com.skill2career.application.job.RequestFitSummary
-import com.skill2career.domain.job.FitStatus
-import com.skill2career.domain.job.FitSummary
+import com.skill2career.domain.job.model.FitStatus
+import com.skill2career.domain.job.model.FitSummary
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity

@@ -1,12 +1,12 @@
 package com.skill2career.adapter.web.profile
 
 import com.fasterxml.jackson.annotation.JsonIgnore
-import com.skill2career.domain.profile.Contact
-import com.skill2career.domain.profile.Education
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.Profile
-import com.skill2career.domain.profile.Skills
-import com.skill2career.domain.profile.WorkExperience
+import com.skill2career.domain.profile.model.Contact
+import com.skill2career.domain.profile.model.Education
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.Profile
+import com.skill2career.domain.profile.model.Skills
+import com.skill2career.domain.profile.model.WorkExperience
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.Valid
 import jakarta.validation.constraints.AssertTrue

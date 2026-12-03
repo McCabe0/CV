@@ -1,7 +1,7 @@
 package com.skill2career.application.job
 
-import com.skill2career.domain.job.JobFixtures.COMPANY
-import com.skill2career.domain.job.SourceType
+import com.skill2career.domain.job.model.JobFixtures.COMPANY
+import com.skill2career.domain.job.model.SourceType
 import org.assertj.core.api.Assertions.assertThat
 import java.time.Instant
 import java.time.LocalDate

@@ -3,9 +3,9 @@ package com.skill2career.adapter.web.job
 import com.skill2career.adapter.web.security.ownerId
 import com.skill2career.application.job.MatchJobs
 import com.skill2career.application.job.SearchJobs
-import com.skill2career.domain.job.JobFilter
-import com.skill2career.domain.job.JobMatch
-import com.skill2career.domain.job.JobPage
+import com.skill2career.domain.job.model.JobFilter
+import com.skill2career.domain.job.model.JobMatch
+import com.skill2career.domain.job.model.JobPage
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag

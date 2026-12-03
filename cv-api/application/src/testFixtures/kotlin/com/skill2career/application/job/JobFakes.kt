@@ -1,13 +1,13 @@
 package com.skill2career.application.job
 
-import com.skill2career.domain.job.CrawlResult
-import com.skill2career.domain.job.Job
-import com.skill2career.domain.job.JobFilter
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.job.Matching
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.CrawlResult
+import com.skill2career.domain.job.model.Job
+import com.skill2career.domain.job.model.JobFilter
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
+import com.skill2career.domain.job.service.JobMatcher
 import java.time.LocalDate
 
 // Hand written fakes of the job ports, for any module's tests.
@@ -43,7 +43,7 @@ class InMemoryJobIndex : JobIndex {
     ): List<ListedJob> {
         searches += Search(terms.toList(), filter)
         return live(filter)
-            .filter { (job) -> terms.any { Matching.mentions(textOf(job), it) } }
+            .filter { (job) -> terms.any { JobMatcher.mentions(textOf(job), it) } }
             .take(limit)
     }
 
@@ -56,7 +56,7 @@ class InMemoryJobIndex : JobIndex {
     ): FoundJobs {
         finds += Find(text, filter, offset, limit)
         val words = text.split(Regex("\\s+")).filter { it.isNotBlank() }
-        val found = live(filter).filter { (job) -> words.all { Matching.mentions(textOf(job), it) } }
+        val found = live(filter).filter { (job) -> words.all { JobMatcher.mentions(textOf(job), it) } }
         return FoundJobs(found.drop(offset).take(limit), found.size)
     }
 

@@ -2,11 +2,11 @@ package com.skill2career.adapter.persistence.job
 
 import com.skill2career.application.job.JobStore
 import com.skill2career.application.job.TrackedCompanyStore
-import com.skill2career.domain.job.Job
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
-import com.skill2career.domain.job.Workplace
+import com.skill2career.domain.job.model.Job
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
+import com.skill2career.domain.job.model.Workplace
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated

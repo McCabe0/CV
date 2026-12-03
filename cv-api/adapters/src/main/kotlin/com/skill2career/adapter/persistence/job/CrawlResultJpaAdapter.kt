@@ -1,8 +1,8 @@
 package com.skill2career.adapter.persistence.job
 
 import com.skill2career.application.job.CrawlResults
-import com.skill2career.domain.job.CrawlOutcome
-import com.skill2career.domain.job.CrawlResult
+import com.skill2career.domain.job.model.CrawlOutcome
+import com.skill2career.domain.job.model.CrawlResult
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType

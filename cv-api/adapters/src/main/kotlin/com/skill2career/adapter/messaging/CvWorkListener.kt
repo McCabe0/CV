@@ -3,8 +3,8 @@ package com.skill2career.adapter.messaging
 import com.skill2career.application.cv.AdvanceCvRequest
 import com.skill2career.application.cv.CvRequestNotFound
 import com.skill2career.application.cv.GiveUpOnCvRequest
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvStatus
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvStatus
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table

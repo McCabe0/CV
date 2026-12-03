@@ -12,8 +12,8 @@ import com.skill2career.application.job.CrawlQueue
 import com.skill2career.application.job.CrawlResults
 import com.skill2career.application.job.JobStore
 import com.skill2career.application.job.TrackedCompanyStore
-import com.skill2career.domain.job.CrawlOutcome
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.CrawlOutcome
+import com.skill2career.domain.job.model.TrackedCompany
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.BeforeEach

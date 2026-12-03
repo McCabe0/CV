@@ -1,11 +1,11 @@
 package com.skill2career.adapter.persistence.profile
 
 import com.skill2career.adapter.persistence.PostgresTest
-import com.skill2career.domain.profile.Education
-import com.skill2career.domain.profile.Fact
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.ProfileFixtures.profile
-import com.skill2career.domain.profile.WorkExperience
+import com.skill2career.domain.profile.model.Education
+import com.skill2career.domain.profile.model.Fact
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
+import com.skill2career.domain.profile.model.WorkExperience
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Import

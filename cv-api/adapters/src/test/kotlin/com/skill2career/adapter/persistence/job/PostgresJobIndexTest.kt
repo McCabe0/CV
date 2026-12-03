@@ -1,13 +1,13 @@
 package com.skill2career.adapter.persistence.job
 
 import com.skill2career.adapter.persistence.PostgresTest
-import com.skill2career.domain.job.JobFilter
-import com.skill2career.domain.job.JobFixtures.FIRST_SEEN
-import com.skill2career.domain.job.JobFixtures.job
-import com.skill2career.domain.job.JobFixtures.posting
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.job.TrackedCompany
-import com.skill2career.domain.job.Workplace
+import com.skill2career.domain.job.model.JobFilter
+import com.skill2career.domain.job.model.JobFixtures.FIRST_SEEN
+import com.skill2career.domain.job.model.JobFixtures.job
+import com.skill2career.domain.job.model.JobFixtures.posting
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.job.model.TrackedCompany
+import com.skill2career.domain.job.model.Workplace
 import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.beans.factory.annotation.Autowired

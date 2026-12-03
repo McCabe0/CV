@@ -1,9 +1,9 @@
 package com.skill2career.adapter.persistence.job
 
 import com.skill2career.adapter.persistence.PostgresTest
-import com.skill2career.domain.job.CrawlOutcome
-import com.skill2career.domain.job.CrawlResult
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.CrawlOutcome
+import com.skill2career.domain.job.model.CrawlResult
+import com.skill2career.domain.job.model.TrackedCompany
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Import

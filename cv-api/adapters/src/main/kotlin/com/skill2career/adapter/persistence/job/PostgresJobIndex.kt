@@ -2,9 +2,9 @@ package com.skill2career.adapter.persistence.job
 
 import com.skill2career.application.job.FoundJobs
 import com.skill2career.application.job.JobIndex
-import com.skill2career.domain.job.JobFilter
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.job.Workplace
+import com.skill2career.domain.job.model.JobFilter
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.job.model.Workplace
 import jakarta.persistence.EntityManager
 import jakarta.persistence.Query
 import org.springframework.stereotype.Repository

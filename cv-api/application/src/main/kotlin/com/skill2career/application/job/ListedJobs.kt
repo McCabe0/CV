@@ -1,6 +1,6 @@
 package com.skill2career.application.job
 
-import com.skill2career.domain.job.ListedJob
+import com.skill2career.domain.job.model.ListedJob
 
 /** A job, active or not, with the name of the company that lists it, as the agents are shown it. */
 class ListedJobs(

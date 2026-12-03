@@ -4,9 +4,9 @@ import com.skill2career.adapter.messaging.FitMessage
 import com.skill2career.adapter.messaging.OutboxEntity
 import com.skill2career.adapter.messaging.OutboxRepo
 import com.skill2career.application.job.FitSummaryStore
-import com.skill2career.domain.job.FitStatus
-import com.skill2career.domain.job.FitSummary
-import com.skill2career.domain.profile.OwnerId
+import com.skill2career.domain.job.model.FitStatus
+import com.skill2career.domain.job.model.FitSummary
+import com.skill2career.domain.profile.model.OwnerId
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated

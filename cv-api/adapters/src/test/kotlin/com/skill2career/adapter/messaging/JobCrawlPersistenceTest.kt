@@ -1,7 +1,7 @@
 package com.skill2career.adapter.messaging
 
 import com.skill2career.adapter.persistence.PostgresTest
-import com.skill2career.domain.job.JobFixtures.COMPANY
+import com.skill2career.domain.job.model.JobFixtures.COMPANY
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Import

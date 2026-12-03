@@ -3,12 +3,12 @@ package com.skill2career.application.job
 import com.skill2career.application.cv.AgentFailure
 import com.skill2career.application.profile.ProfileNotFound
 import com.skill2career.application.profile.ProfileStore
-import com.skill2career.domain.job.FitStatus
-import com.skill2career.domain.job.FitSummary
-import com.skill2career.domain.job.Job
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.Profile
+import com.skill2career.domain.job.model.FitStatus
+import com.skill2career.domain.job.model.FitSummary
+import com.skill2career.domain.job.model.Job
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.Profile
 
 // Why a job fits a candidate: asked for on the api, written on the cv-worker, which has the LLM. See
 // decisions/jobs.md.

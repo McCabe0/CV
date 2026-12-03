@@ -1,6 +1,6 @@
 package com.skill2career.application.profile
 
-import com.skill2career.domain.profile.Profile
+import com.skill2career.domain.profile.model.Profile
 
 /**
  * Saves a candidate's profile. Each candidate has one, so a save replaces theirs. The id comes from the

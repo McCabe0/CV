@@ -8,7 +8,7 @@ import com.skill2career.application.job.NoJobSource
 import com.skill2career.application.job.RecordCrawlFailure
 import com.skill2career.application.job.ScheduleCrawl
 import com.skill2career.application.job.TrackedCompanyNotFound
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.TrackedCompany
 import jakarta.persistence.EntityManager
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.slf4j.LoggerFactory

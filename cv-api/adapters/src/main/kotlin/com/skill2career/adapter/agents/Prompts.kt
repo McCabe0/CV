@@ -1,10 +1,10 @@
 package com.skill2career.adapter.agents
 
-import com.skill2career.domain.cv.Cv
-import com.skill2career.domain.cv.Round
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.profile.Fact
-import com.skill2career.domain.profile.Profile
+import com.skill2career.domain.cv.model.Cv
+import com.skill2career.domain.cv.model.Round
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.profile.model.Fact
+import com.skill2career.domain.profile.model.Profile
 
 /** Json schema, as maps, written so both providers accept it: every property required, no others allowed. */
 internal object Schema {

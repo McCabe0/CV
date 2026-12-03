@@ -1,11 +1,11 @@
 package com.skill2career.application.cv
 
-import com.skill2career.domain.cv.Cv
-import com.skill2career.domain.cv.Question
-import com.skill2career.domain.cv.Review
-import com.skill2career.domain.cv.Round
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.profile.Profile
+import com.skill2career.domain.cv.model.Cv
+import com.skill2career.domain.cv.model.Question
+import com.skill2career.domain.cv.model.Review
+import com.skill2career.domain.cv.model.Round
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.profile.model.Profile
 
 // The agents, as driven ports. The adapters implement them with an LLM. See decisions/agents.md.
 

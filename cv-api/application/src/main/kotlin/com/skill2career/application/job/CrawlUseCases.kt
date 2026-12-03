@@ -1,7 +1,7 @@
 package com.skill2career.application.job
 
-import com.skill2career.domain.job.CrawlResult
-import com.skill2career.domain.job.Jobs
+import com.skill2career.domain.job.model.CrawlResult
+import com.skill2career.domain.job.service.JobReconciler
 import java.time.Clock
 import java.time.LocalDate
 
@@ -42,7 +42,7 @@ class CrawlCompany(
         val source = sources[company.source] ?: throw NoJobSource(company.source)
         val listed = source.fetch(company)
         val now = clock.instant()
-        val changed = Jobs.reconcile(company, jobs.forCompany(companyId), listed, now)
+        val changed = JobReconciler.reconcile(company, jobs.forCompany(companyId), listed, now)
         if (changed.isNotEmpty()) jobs.saveAll(changed)
         results.record(CrawlResult.worked(companyId, now, listed.size, changed))
     }

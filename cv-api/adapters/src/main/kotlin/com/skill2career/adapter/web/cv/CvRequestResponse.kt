@@ -1,11 +1,11 @@
 package com.skill2career.adapter.web.cv
 
 import com.skill2career.application.cv.CvListing
-import com.skill2career.domain.cv.Answer
-import com.skill2career.domain.cv.Cv
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvStatus
-import com.skill2career.domain.cv.Issue
+import com.skill2career.domain.cv.model.Answer
+import com.skill2career.domain.cv.model.Cv
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvStatus
+import com.skill2career.domain.cv.model.Issue
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min

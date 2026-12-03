@@ -6,9 +6,9 @@ import com.skill2career.application.job.CrawlNow
 import com.skill2career.application.job.ListCompanies
 import com.skill2career.application.job.StopTracking
 import com.skill2career.application.job.TrackCompany
-import com.skill2career.domain.job.CrawlResult
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
+import com.skill2career.domain.job.model.CrawlResult
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag

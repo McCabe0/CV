@@ -7,8 +7,8 @@ import com.skill2career.application.job.FitSummaryNotFound
 import com.skill2career.application.job.JobNotFound
 import com.skill2career.application.job.RequestFitSummary
 import com.skill2career.application.profile.ProfileNotFound
-import com.skill2career.domain.job.FitSummary
-import com.skill2career.domain.profile.OwnerId
+import com.skill2career.domain.job.model.FitSummary
+import com.skill2career.domain.profile.model.OwnerId
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired

@@ -1,10 +1,10 @@
 package com.skill2career.application.job
 
 import com.skill2career.application.cv.AgentFailure
-import com.skill2career.domain.job.FitSummary
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.Profile
+import com.skill2career.domain.job.model.FitSummary
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.Profile
 
 // Hand written fakes of the summary ports, for any module's tests.
 

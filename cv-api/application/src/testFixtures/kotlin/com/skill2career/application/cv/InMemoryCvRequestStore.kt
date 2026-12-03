@@ -1,7 +1,7 @@
 package com.skill2career.application.cv
 
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.profile.OwnerId
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.profile.model.OwnerId
 import java.time.Duration
 import java.time.Instant
 

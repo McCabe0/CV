@@ -5,9 +5,9 @@ import com.skill2career.adapter.web.security.SecurityConfiguration
 import com.skill2career.application.profile.FindProfile
 import com.skill2career.application.profile.ProfileNotFound
 import com.skill2career.application.profile.SaveProfile
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.Profile
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.Profile
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource

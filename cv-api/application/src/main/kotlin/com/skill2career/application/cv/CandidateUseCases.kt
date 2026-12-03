@@ -5,11 +5,11 @@ import com.skill2career.application.job.JobStore
 import com.skill2career.application.job.ListedJobs
 import com.skill2career.application.profile.ProfileNotFound
 import com.skill2career.application.profile.ProfileStore
-import com.skill2career.domain.cv.Answer
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.job.Job
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.profile.OwnerId
+import com.skill2career.domain.cv.model.Answer
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.job.model.Job
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.profile.model.OwnerId
 
 class RequestCv(
     private val profiles: ProfileStore,

@@ -7,11 +7,11 @@ import com.github.tomakehurst.wiremock.client.WireMock.anyUrl
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.github.tomakehurst.wiremock.http.Fault
 import com.skill2career.application.job.JobSource
-import com.skill2career.domain.job.JobFixtures.COMPANY
-import com.skill2career.domain.job.JobPosting
-import com.skill2career.domain.job.SourceType
-import com.skill2career.domain.job.TrackedCompany
-import com.skill2career.domain.job.Workplace
+import com.skill2career.domain.job.model.JobFixtures.COMPANY
+import com.skill2career.domain.job.model.JobPosting
+import com.skill2career.domain.job.model.SourceType
+import com.skill2career.domain.job.model.TrackedCompany
+import com.skill2career.domain.job.model.Workplace
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach

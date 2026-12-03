@@ -1,11 +1,11 @@
 package com.skill2career.adapter.agents
 
 import com.skill2career.application.cv.AgentFailure
-import com.skill2career.domain.job.JobFixtures.job
-import com.skill2career.domain.job.JobFixtures.posting
-import com.skill2career.domain.job.ListedJob
-import com.skill2career.domain.job.Workplace
-import com.skill2career.domain.profile.ProfileFixtures.profile
+import com.skill2career.domain.job.model.JobFixtures.job
+import com.skill2career.domain.job.model.JobFixtures.posting
+import com.skill2career.domain.job.model.ListedJob
+import com.skill2career.domain.job.model.Workplace
+import com.skill2career.domain.profile.model.ProfileFixtures.profile
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import kotlin.test.Test

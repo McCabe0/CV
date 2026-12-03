@@ -3,13 +3,13 @@ package com.skill2career.application.cv
 import com.skill2career.application.job.InMemoryJobStore
 import com.skill2career.application.job.InMemoryTrackedCompanyStore
 import com.skill2career.application.job.ListedJobs
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvStatus
-import com.skill2career.domain.job.JobFixtures.COMPANY
-import com.skill2career.domain.job.JobFixtures.job
-import com.skill2career.domain.job.JobFixtures.posting
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.ProfileFixtures.OWNER
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvStatus
+import com.skill2career.domain.job.model.JobFixtures.COMPANY
+import com.skill2career.domain.job.model.JobFixtures.job
+import com.skill2career.domain.job.model.JobFixtures.posting
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.ProfileFixtures.OWNER
 import org.assertj.core.api.Assertions.assertThat
 import kotlin.test.Test
 

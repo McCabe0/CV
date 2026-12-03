@@ -2,9 +2,9 @@ package com.skill2career.application.cv
 
 import com.skill2career.application.job.ListedJobs
 import com.skill2career.application.profile.ProfileStore
-import com.skill2career.domain.cv.CvRequest
-import com.skill2career.domain.cv.CvStatus
-import com.skill2career.domain.cv.Round
+import com.skill2career.domain.cv.model.CvRequest
+import com.skill2career.domain.cv.model.CvStatus
+import com.skill2career.domain.cv.model.Round
 
 // What the cv-worker does, for each message. Each is safe to run twice for the same request, as a
 // message can be delivered more than once: it does nothing, or carries on from where it got to.

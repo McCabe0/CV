@@ -6,8 +6,8 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import com.skill2career.application.job.GiveUpOnFitSummary
 import com.skill2career.application.job.WriteFitSummary
-import com.skill2career.domain.job.FitSummary
-import com.skill2career.domain.profile.ProfileFixtures.OWNER
+import com.skill2career.domain.job.model.FitSummary
+import com.skill2career.domain.profile.model.ProfileFixtures.OWNER
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach

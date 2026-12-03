@@ -1,8 +1,8 @@
 package com.skill2career.adapter.persistence.profile
 
 import com.skill2career.application.profile.ProfileStore
-import com.skill2career.domain.profile.OwnerId
-import com.skill2career.domain.profile.Profile
+import com.skill2career.domain.profile.model.OwnerId
+import com.skill2career.domain.profile.model.Profile
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
