@@ -3,7 +3,7 @@
 # - vulnerability: CVE-2026-0000  # why it does not apply, or why it can wait, and until when
 ignore:
   # Critical, fixed in tomcat 11.0.30, which is not on maven central yet: 11.0.29 is the newest, set in
-  # cv-api/build.gradle.kts. Only for 11.0.29, so it lapses once tomcat moves. Look again 2026-12-03.
+  # cv-api/build.gradle.kts. Only for 11.0.29, so it lapses once tomcat moves. Look again 2026-12-10.
   - vulnerability: CVE-2026-133325
     package:
       name: tomcat-embed-core
