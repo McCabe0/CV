@@ -11,6 +11,7 @@ import com.skill2career.adapter.outbound.persistence.job.JobPersistenceAdapter
 import com.skill2career.adapter.outbound.persistence.job.ListedJobPersistenceAdapter
 import com.skill2career.adapter.outbound.persistence.job.TrackedCompanyPersistenceAdapter
 import com.skill2career.adapter.outbound.persistence.profile.ProfilePersistenceAdapter
+import com.skill2career.app.schedule.OutboxSchedule
 import org.apache.kafka.clients.admin.NewTopic
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.persistence.autoconfigure.EntityScan
@@ -20,7 +21,6 @@ import org.springframework.context.annotation.Import
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.kafka.config.TopicBuilder
 import org.springframework.scheduling.annotation.EnableScheduling
-import org.springframework.scheduling.annotation.Scheduled
 
 /**
  * What every role needs: the database and its outbox, kafka's topics, and security, as every role
@@ -83,14 +83,4 @@ class CommonWiring {
             .partitions(partitions)
             .replicas(replicas)
             .build()
-}
-
-/** Sends the outbox every moment. Each instance runs one; the relay's row locks keep them apart. */
-class OutboxSchedule(
-    private val relay: OutboxRelay,
-) {
-    @Scheduled(fixedDelayString = "\${outbox.relay-delay-ms:500}")
-    fun relay() {
-        relay.relay()
-    }
 }

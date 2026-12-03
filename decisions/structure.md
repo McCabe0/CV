@@ -43,7 +43,8 @@ cv-api/
 │     ├─ llm/         LlmClient and its Gemini and Claude clients
 │     └─ jobboard/    one JobBoardPort per applicant tracking system
 │
-└─ app/               config/, role/, wiring/: Spring Boot, the roles, and which bean is which
+└─ app/               config/, role/, schedule/, wiring/: Spring Boot, the roles, the timers that drive
+                     the scheduled adapters, and which bean is which
 ```
 
 ## rules
