@@ -32,7 +32,8 @@ in progress. Why each built thing is built the way it is lives in `decisions/`.
 - [ ] **Skill-gap insights** — the skills the closest matches ask for that the profile lacks, as "learn
   these 3 to match 8 more roles".
 - [ ] **More job sources** — parked. UK aggregators (Adzuna first, then Reed) and more ATS boards, since
-  Indeed has no open API. See [the ticket](docs/tickets/more-job-sources.md).
+  Indeed has no open API. Its extension, parked too, takes jobs and CV writing beyond tech to every
+  sector, eg accounting. See [the ticket](docs/tickets/more-job-sources.md).
 - [ ] **Application tracker** — Interested → Applied → Interview → Offer, on the matched jobs.
 - [ ] **Compare CV versions** — keep CVs aimed at different jobs side by side, with a diff.
 
