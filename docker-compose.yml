@@ -45,7 +45,7 @@ x-api-service: &api-service
 
 services:
   db:
-    image: postgres:16
+    image: postgres:19
     environment:
       POSTGRES_DB: skill2career
       POSTGRES_USER: skill2career
@@ -123,7 +123,7 @@ services:
 
   # Observability. The apps only send to the collector. See decisions/observability.md.
   collector:
-    image: otel/opentelemetry-collector-contrib:0.165.0
+    image: otel/opentelemetry-collector-contrib:0.166.0
     command: --config=/etc/collector/config.yaml
     ports:
       - "4318:4318"
@@ -144,10 +144,10 @@ services:
       - ./local/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
 
   loki:
-    image: grafana/loki:3.7.10
+    image: grafana/loki:3.7.11
 
   grafana:
-    image: grafana/grafana:13.3.1
+    image: grafana/grafana:13.3.2
     depends_on:
       - prometheus
       - loki
@@ -216,7 +216,7 @@ services:
   # Runs once on each start, then exits: a profile for each test user who has none yet, so the CV and jobs
   # zones work straight away. Profiles you have changed are kept. `bash local/seed-profiles.sh` puts them back.
   seed:
-    image: curlimages/curl:8.11.1
+    image: curlimages/curl:8.23.0
     depends_on:
       api:
         condition: service_healthy
