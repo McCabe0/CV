@@ -35,7 +35,7 @@ dependencies {
 
     // The LLMs behind the CV agents. Claude through its official sdk; Gemini over http with spring's
     // RestClient. See decisions/agents.md.
-    implementation("com.anthropic:anthropic-java:3.13.0")
+    implementation("com.anthropic:anthropic-java:3.16.0")
 
     // Turns the job boards' html descriptions into plain text, for matching. See decisions/jobs.md.
     implementation("org.jsoup:jsoup:1.24.1")
@@ -48,7 +48,7 @@ dependencies {
         api("org.xerial.snappy:snappy-java:1.1.10.9") {
             because("GHSA-q233-g92q-qxp6 and GHSA-gwq9-9ffj-mvrv, high, fixed in 1.1.10.9")
         }
-        api("at.yawk.lz4:lz4-java:1.14.1") {
+        api("at.yawk.lz4:lz4-java:1.15.0") {
             because("GHSA-mcr4-qmvw-px4g, high, fixed in 1.11.4")
         }
     }
