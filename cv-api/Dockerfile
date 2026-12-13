@@ -1,5 +1,5 @@
 # Base images are pinned by digest, so they only change through dependabot. See decisions/cve.md.
-FROM eclipse-temurin:25-jdk-noble@sha256:4ddc1a8bdaf283421df5487411aff10b797ccf1e06a339041005114c8f489b5c AS builder
+FROM eclipse-temurin:25-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f AS builder
 WORKDIR /app
 
 # The build files first, so a change to the code does not download the dependencies again.

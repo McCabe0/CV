@@ -1,5 +1,5 @@
 # Builds one app. docker build --build-arg APP=shell -t cv-shell .
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS builder
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS builder
 ARG APP
 RUN test -n "$APP" || (echo "APP build arg is required: shell, profile, cv, jobs or admin" && false)
 WORKDIR /app
@@ -21,7 +21,7 @@ COPY apps/${APP} apps/${APP}
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter "@cv/${APP}" build
 
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
 ARG APP
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 
