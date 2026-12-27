@@ -7,12 +7,12 @@
 # the played jobs: locally, run it as its own project (docker compose -p cv-e2e ...). See decisions/ui.md.
 services:
   gemini:
-    image: wiremock/wiremock:3.13.2
+    image: wiremock/wiremock:3.13.3-1
     volumes:
       - ./cv-ui/e2e/wiremock:/home/wiremock:ro
 
   boards:
-    image: wiremock/wiremock:3.13.2
+    image: wiremock/wiremock:3.13.3-1
     volumes:
       - ./cv-ui/e2e/boards:/home/wiremock:ro
 
