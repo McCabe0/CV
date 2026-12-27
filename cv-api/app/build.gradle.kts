@@ -30,7 +30,7 @@ dependencies {
     testImplementation("com.github.dasniko:testcontainers-keycloak:4.4.1")
     testImplementation("org.testcontainers:testcontainers-kafka")
     // Plays gemini in the cv pipeline test.
-    testImplementation("org.wiremock:wiremock-standalone:3.13.2")
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
 }
 
 tasks.getByName<BootJar>("bootJar") {
